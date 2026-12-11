@@ -28,6 +28,7 @@ class PhotoCompare(BlenderCase):
         self.assertTrue(all(0.97 <= w <= 1.03 for w in widths), t)
         self.assertIn("mask background", t)
         self.assertLessEqual(len(t.splitlines()), 5, t)
+        self.assertNotIn("detail", t.split("hints:", 1)[1] if "hints:" in t else "", t)  # render noise, no texture
 
     def test_wider_model_is_reported_by_band(self):
         p = self.tmp("photo.png")

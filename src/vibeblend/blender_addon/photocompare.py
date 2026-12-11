@@ -24,6 +24,8 @@ _FILLS = "photo has no background to separate (the subject fills the frame) -> u
 ALPHA_SHARE = 0.01      # more transparent pixels than this: use the alpha channel
 BAND_TOL = 0.05
 RATIO_LO, RATIO_HI = 0.85, 1.18
+DETAIL_FLOOR = 0.005    # mean |lum - 3x3 blur| below this on both sides is render noise on a smooth surface, no
+                        # texture (a plain cube: 0.001-0.002; the ratio of two such values says nothing)
 _W709 = (0.2126, 0.7152, 0.0722)
 
 
@@ -349,6 +351,8 @@ def compare(image, target=None, camera=None, bands=5, out=None):
                          "perspective gaps are expected, at most 2 reshaping rounds")
     for k, (lo_txt, hi_txt, lo_fix, hi_fix) in _COLOUR_HINTS.items():
         r = cr[k]
+        if k == "detail" and max(so[k], sp[k]) < DETAIL_FLOOR:
+            continue
         if r is not None and not RATIO_LO <= r <= RATIO_HI:
             hints.append(f"{k} {r:.2f}x: ours {'lower' if r < 1 else 'higher'} than the photo -> {lo_fix if r < 1 else hi_fix}")
     if hints:

@@ -9,6 +9,12 @@ geprüften Export für Unreal und Godot (`vb.finalize`).
   anderer Version, hängt die Bridge an die erste Antwort `add-on X in this Blender, bridge 2.0.0: … vibeblend
   install-addon …` an; `vibeblend doctor` zeigt dasselbe.
 - Ein Test hält alle Versionsangaben gleich (Paket, Add-on, Manifest, Plugin, Marketplace).
+- **Erste Läufe am PC** (Windows, Unreal 5.9, Godot 4.7.2; Ergebnisse in `docs/auf-dem-pc.md`): `vb_meta.gd` parst
+  in Godot 4.7.2 (typisierte Variablen) und liest Clip-Posen aus den lokalen Bone-Posen; Unreal baut ein veraltetes
+  Master nur mit Renderer um (`vb_master_rev.txt`), findet die Static-Mesh-Funktionen auch im Commandlet, zählt bei
+  Nanite die Nanite-Dreiecke und meldet nicht setzbare LOD-Bildschirmgrößen und Socket-Namen als `warn`; die
+  Kanalprüfung erkennt einen gekippten Grünkanal auch bei waagerechtem Detail; `photo_compare` meldet `detail` erst
+  über dem Rauschen einer glatten Fläche; ungespeicherte Ledger toter Sitzungen werden nach einem Tag aufgeräumt.
 - **Aus der Recherche übernommen** (Quellen und Lizenzen: `docs/uebernahmen.md`;
   fremder Code wurde nur gelesen, übernommen sind Ideen):
   - `view='sheet'`: Review-Blatt mit 4 × 2 Kacheln, oben Material, unten Clay, Spalten 3/4 vorn, 3/4 hinten, vorn,

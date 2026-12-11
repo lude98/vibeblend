@@ -46,6 +46,52 @@ Die volle Suite lief auf einem Windows-Rechner (Windows 11, Blender 5.2.2, ohne 
 
 Danach liefen alle zuvor roten Klassen grün durch. Offen bleiben die Läufe 4–6 (Engines, GPU, Fenster).
 
+## Ergebnis der PC-Läufe (11. Dezember 2026)
+
+Windows 11, Blender 5.2.2 mit Desktop-GPU (Cycles auf der GPU), Unreal 5.9, Godot 4.7.2. Die Fenster-Läufe öffneten
+Blender mit einem eigenen Profil (die Einstellungen des Rechners blieben unberührt) und steuerten es über die Bridge,
+ohne Maus und Tastatur; Strg+Z ist dabei der Bridge-Befehl `undo` (`bpy.ops.ed.undo` im Fenster). Prüfende Aufrufe
+dazwischen liefen mit `undo=False`, sonst nimmt das nächste Strg+Z nur sie zurück.
+
+**4, 14, 15 – Engine-Läufe.** Die ersten echten Läufe fanden sieben Fehler, alle behoben:
+
+- Godot: `vb_meta.gd` brach mit „Cannot infer the type“ ab (gdtoolkit sieht das nicht; Godot `--check-only` schon).
+- Godot: `get_bone_global_pose` liefert nach `seek` die Ruhepose; die Clip-Proben verketten jetzt die lokalen Posen.
+- Unreal: ein Master ohne Emissive wurde in einem Lauf ohne Renderer umgebaut („this editor has no renderer“); eine
+  Revisionsnotiz neben dem Master erzwingt den Umbau jetzt mit Renderer.
+- Unreal 5.9 hat im Commandlet keine Instanz des `StaticMeshEditorSubsystem` (LOD-Import, Nanite): Rückfall auf den
+  Klassen-Default; `post_edit_change` fehlt in Python.
+- Unreal 5.9: mit Nanite ist LOD 0 der reduzierte Fallback (256 statt 296 Dreiecke); gezählt wird jetzt Nanite.
+- Unreal 5.9 lässt LOD-Bildschirmgrößen (`auto_compute_lod_screen_size`, `source_models`) und Socket-Namen am
+  Skeletal Mesh (`socket_name` read-only) nicht mehr aus Python setzen: beides ist jetzt `warn` mit Anleitung statt
+  `fail`. Die LODs selbst kommen an (Dreiecke je LOD stimmen).
+- Kanalprüfung: der gekippte Grünkanal fiel in Unreal nicht auf, weil das Detail der Kiste fast nur waagerecht liegt;
+  die Korrelation wird jetzt auch je Achse geprüft.
+
+Grün: `UnrealLive`, `GodotLive`, `JointedLive` (Unreal und Godot), `LodUnreal`, `LodGodot`. In Arbeit: das
+Glanzverhalten in Unreal (sechstes Licht `spec`: Unreal deutlich matter als Blender und Godot) und Nanite.
+
+**6 – Undo im Fenster: bestanden.** Jeder Schritt, der etwas tat, ist ein eigener Undo-Schritt; Schritte mit
+`: unchanged` legen keinen an. Nach `vb.finalize` (lief: plan, pivot, unwrap, export, qa) nahm Strg+Z der Reihe nach
+den Aufruf, qa, export und unwrap zurück; ab unwrap meldet `vb.status` `unwrap stale (the file holds another run: undo
+or an older save)` und alles danach `stale`. Exportierte Dateien liegen außerhalb von Undo und bleiben `done`.
+Schritte ohne sichtbare Änderung (plan, pivot, qa) brauchen trotzdem ein Strg+Z, und das erste Strg+Z nach einem
+Bridge-Aufruf nimmt den Aufruf als Ganzes zurück (Undo-Punkt „VibeBlend exec“), meist ohne sichtbare Änderung.
+
+**7 – GPU-Ansichten: bestanden.** Blatt oben rot, unten grau; id-Ansicht einfarbig mit `Box #e63939 @(50%,50%)`;
+`photo_compare` gegen sich selbst: IoU 0,99, Bänder 0,97–0,99, `lum`, `sat`, `spread` 1,00. Einziger Hinweis war
+`detail 0.52x`: Rauschen des Cycles-Fotos auf einer glatten Fläche (beide Werte unter 0,003). Hinweise auf `detail`
+kommen jetzt erst ab einem Wert von 0,005 auf einer der beiden Seiten.
+
+**8 – Rechte im Fenster: bestanden.** `ping` zeigt `tier read`, `tier scene`, `tier files allow 1 dirs`. Read:
+`vb.mesh` meldet `read-only: changes undone`, das Objekt ist weg. Scene: `vb.save` wird mit `refused: write … (tier
+scene)` abgelehnt. Files mit erlaubtem Ordner: Speichern im Ordner geht, außerhalb `refused: write … (tier files)`.
+Der Temp-Ordner gilt immer als erlaubt (Ledger, Caches): ein Test dieser Zeile braucht ein Ziel außerhalb davon.
+
+**17 – Undo nach `vb.rig(force=…)`: bestanden.** Zwei Strg+Z (der Aufruf, dann „VibeBlend rig“): `SKEL_Crate` steht
+wie vorher da, ohne `Armature`; die Sicherung `~vbhist~…~SKEL_Crate`, die der Schritt anlegt, verschwindet mit.
+`vb.status` meldet danach `rig stale`.
+
 ## Was die Läufe zeigen sollen
 
 **1 – Nachbau mit dem Stand von heute.** Lief in der Cloud (look5, `docs/referenz.md`, Look-Abnahme 3): 6 statt 25
