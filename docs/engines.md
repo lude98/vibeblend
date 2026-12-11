@@ -289,10 +289,14 @@ Props mit `kind='jointed'` (Deckel, Türen, Hebel) gehen als Skeletal Mesh in di
 | `<Asset>.glb` | Godot | Mesh mit Skin und alle Clips als Animationen |
 | `manifest.json` | beide | `skeleton` (Knochen, Ruhepose, Sockets) und `animations` (Länge, Loop, Proben) |
 
-**Warum `Armature` und `FBX_SCALE_ALL`.** Unreal macht aus einem FBX-Armature-Knoten mit anderem Namen einen
+**Warum `Armature` und Zentimeter.** Unreal macht aus einem FBX-Armature-Knoten mit anderem Namen einen
 zusätzlichen Wurzelknochen. Der Export benennt das Armature deshalb `Armature` (die Spec nennt das Risiko Zusatz-Root).
-`FBX_SCALE_ALL` hält die Skalierung bei 1. Ohne sie bekäme die Wurzel den Faktor 0,01 oder 100. `engine_verify` prüft
-beides: Fehler `extra root bone` und `scale`.
+`SK_` und `AS_` stehen in Zentimetern: Einheit 1, jeder Knoten mit Skalierung 1, Ruhepose der Knochen, Skin und
+Positions-Keys der Clips auf Kopien mit 100 skaliert. Eine Datei in Metern rechnet Unreal beim Import über eine
+Skalierung am obersten Knoten um. Interchange legt sie als Faktor 100 auf den Wurzelknochen, die Knochen bleiben in
+Metern. Der reine Animations-Import verliert den Faktor, der Clip bewegt die Knochen dann um Meter, gelesen als
+Zentimeter (UE 5.9: Deckel in der Ruhepose bei 30 cm, im Clip bei 0,3 cm). Der Export prüft Einheit 1 und Skalierung 1
+in beiden Dateien. `engine_verify` prüft den Zusatz-Root, die Skalierung der Wurzel (`scale`) und die Posen der Clips.
 
 **Sockets nur im Manifest.** Unreal liest Sockets von Skelett-Knochen nicht aus der FBX. `ue_verify.py` legt sie beim
 Import aus dem Manifest an und prüft ihre Lage. Für Godot sind es Marker an einem `BoneAttachment3D`.

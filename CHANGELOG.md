@@ -24,6 +24,11 @@ geprüften Export für Unreal und Godot (`vb.finalize`).
 - **Unreal-Import:** keine eigene Kollisionshülle mehr für Meshes ohne `UCX_` (Unreal erzeugte ein 18-DOP, und
   `meta` meldete einen Körper zu viel); die Posen eines Gelenk-Props werden in Unreal 5.9 wirklich geprüft
   (`get_reference_pose` nimmt dort das Skelett).
+- **Gelenk-Props für Unreal in Zentimetern:** `SK_`- und `AS_`-Dateien waren in Metern geschrieben; Unreal legte den
+  Faktor 100 als Skalierung auf den Wurzelknochen, und ein reiner Animationsimport verlor ihn (der Deckel stand im
+  Clip 0,387 m daneben). Knochen, Skin und Positions-Keys werden jetzt auf Kopien mal 100 geschrieben, die Datei sagt
+  Zentimeter; die Exportprüfung erwartet Einheit 1,0, `engine_verify` prüft die Wurzelskalierung wirklich. Ein
+  schon gemachter Export wird neu gebaut (Adapter-Version 3).
 - **Löcher im KI-Import:** Texel der Farb-Maps, deren Strahl die Rückseite des Highs traf oder nichts fand, nehmen die
   Farbe ihrer Umgebung an. Vorher wurde ein von `clean` geschlossenes Loch ein schwarzer Fleck.
 - **Undo im Fenster:** ein Bridge-Aufruf bekommt nur noch dann den Undo-Punkt „VibeBlend exec“, wenn er nach seinem

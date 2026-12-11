@@ -90,6 +90,12 @@ def apply(m, p):
     return [sum(m[i][k] * p[k] for k in range(3)) + m[i][3] for i in range(3)]
 
 
+def unscaled(m):
+    """m with its rotation columns normalized: the rigid part of a scaled 4x4."""
+    n = [math.sqrt(sum(m[i][j] ** 2 for i in range(3))) or 1.0 for j in range(3)]
+    return [[m[i][j] / n[j] for j in range(3)] + [m[i][3]] for i in range(3)] + [list(m[3])]
+
+
 def inv_rigid(m):
     r = [[m[j][i] for j in range(3)] for i in range(3)]
     t = [-sum(r[i][k] * m[k][3] for k in range(3)) for i in range(3)]
@@ -917,9 +923,12 @@ def quat_matrix(q):
             [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
 
 
-def transform_matrix(t):
-    """unreal.Transform -> rigid 4x4 (rows), centimetres."""
+def transform_matrix(t, scaled=False):
+    """unreal.Transform -> 4x4 (rows), centimetres: rigid, or with `scaled` its scale in the rotation columns."""
     r, tr = quat_matrix(t.rotation), t.translation
+    if scaled:
+        s = (t.scale3d.x, t.scale3d.y, t.scale3d.z)
+        r = [[r[i][j] * s[j] for j in range(3)] for i in range(3)]
     return [r[0] + [tr.x], r[1] + [tr.y], r[2] + [tr.z], [0.0, 0.0, 0.0, 1.0]]
 
 
@@ -1002,13 +1011,14 @@ def make_sockets(sm, skel, bones):
 
 
 def reference_world(skeleton):
-    """{bone: rigid 4x4 (cm) in the reference pose of a Skeleton} through AnimPoseExtensions; None when this build
-    lacks the API."""
+    """{bone: 4x4 (cm) in the reference pose of a Skeleton, its world scale kept (the root's scale check reads it: a
+    file in metres gives the root bone a scale of 100)} through AnimPoseExtensions; None when this build lacks the
+    API."""
     ape = unreal.AnimPoseExtensions
     if not (hasattr(ape, "get_reference_pose") and hasattr(ape, "get_bone_pose") and hasattr(ape, "get_bone_names")):
         return None
     ref = ape.get_reference_pose(skeleton)
-    return {str(n): transform_matrix(ape.get_bone_pose(ref, n, unreal.AnimPoseSpaces.WORLD))
+    return {str(n): transform_matrix(ape.get_bone_pose(ref, n, unreal.AnimPoseSpaces.WORLD), scaled=True)
             for n in ape.get_bone_names(ref)}
 
 
@@ -1102,7 +1112,9 @@ def check_poses(name, c, a, seq, ref):
         for b, motion in bs.items():
             if b not in ref:
                 continue
-            got = mul(transform_matrix(ape.get_bone_pose(pose, b, unreal.AnimPoseSpaces.WORLD)), inv_rigid(ref[b]))
+            # against the rest's rigid part: a scaled root is a finding of its own (check_skeletal)
+            got = mul(transform_matrix(ape.get_bone_pose(pose, b, unreal.AnimPoseSpaces.WORLD)),
+                      inv_rigid(unscaled(ref[b])))
             want = ue_motion(mat4(motion))
             deg = turn_deg(want, got)
             dist = math.sqrt(sum((got[i][3] - want[i][3]) ** 2 for i in range(3)))

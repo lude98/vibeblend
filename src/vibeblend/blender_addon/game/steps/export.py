@@ -712,9 +712,9 @@ class Export(step.Step):
             want_clusters = sum(1 for b in rig["bones"].values() if b.get("group"))
             if files[models[0]]["clusters"] != want_clusters:
                 err(name, f"{base}: {files[models[0]]['clusters']} skin clusters, expected {want_clusters} (a bone lost its weights)")
-            for f, sk in files.items():
-                if abs(sk["unit_scale"] - 100.0) > 1e-6:
-                    err(name, f"{os.path.basename(f)}: unit scale {sk['unit_scale']}, expected 100.0")
+            for f, sk in files.items():   # centimetres: Unreal imports a skeleton in metres badly (engines/unreal.py)
+                if abs(sk["unit_scale"] - 1.0) > 1e-6:
+                    err(name, f"{os.path.basename(f)}: unit scale {sk['unit_scale']}, expected 1.0 (centimetres)")
                 for n, node in sk["nodes"].items():
                     worst = max(node["scale"], key=lambda v: abs(v - 1.0))
                     if abs(worst - 1.0) > 1e-4:

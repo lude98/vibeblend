@@ -582,20 +582,45 @@ class RigExportMore(BlenderCase):
 
 
 class RigReimport(BlenderCase):
+    # the lid's Lcl Translation in an FBX file (file axes), 2 places
+    LID_T = ("def lid_t(p_):\n"
+             "    F_ = G.filecheck\n"
+             "    objs_ = F_._child(F_._fbx_root(p_), b'Objects')\n"
+             "    m_ = next(e_ for e_ in objs_.elems if e_.id == b'Model' and F_._fbx_name(e_) == 'lid')\n"
+             "    return [round(float(v_), 2) + 0.0 for v_ in F_._fbx_props(m_)[b'Lcl Translation'][:3]]\n")
+
     def test_fbx_units_nodes_takes(self):
+        """SK_ and AS_ in centimetres (unit scale 1, the lid's rest head 0.3 / 0.25 m written as 30 / 25): Unreal turns a
+        file in metres into a root bone scaled by 100, and an AS_ file in metres then moves the bones by 1/100."""
         d = tempfile.mkdtemp()
         r = self.val("(sk['unit_scale'], scales, sk['nodes']['lid']['parent'], sk['nodes']['root']['parent'], sk['clusters'], "
-                     "[round(s, 3) for s in an['takes'].values()], m['checks']['skeleton'])", EXPORTED + (
+                     "[round(s, 3) for s in an['takes'].values()], m['checks']['skeleton'], an['unit_scale'], "
+                     "lid_t(psk), lid_t(pan))", EXPORTED + self.LID_T + (
             f"a = animated()\nvb.export_game('#Crate', engine='unreal', out={d!r})\n"
-            f"sk = G.filecheck.fbx_skeleton(os.path.join({d!r}, 'SK_Crate.fbx'))\n"
-            f"an = G.filecheck.fbx_skeleton(os.path.join({d!r}, 'AS_Crate_Open.fbx'))\n"
+            f"psk, pan = os.path.join({d!r}, 'SK_Crate.fbx'), os.path.join({d!r}, 'AS_Crate_Open.fbx')\n"
+            "sk = G.filecheck.fbx_skeleton(psk)\nan = G.filecheck.fbx_skeleton(pan)\n"
             "scales = sorted({tuple(round(v, 4) for v in n['scale']) for n in sk['nodes'].values()})\n"
             f"m = manifest({d!r}, 'unreal', a)\n"))
-        self.assertEqual(r[0], 100.0)
+        self.assertAlmostEqual(r[0], 1.0, places=6)   # 0.99999998: the exporter's global_scale is single precision
+        self.assertAlmostEqual(r[7], 1.0, places=6)
         self.assertEqual(r[1], [(1.0, 1.0, 1.0)])
         self.assertEqual(r[2:5], ("root", "Armature", 2))
         self.assertEqual(r[5], [1.208])
         self.assertEqual(r[6], "pass")
+        self.assertEqual(r[8], [0.0, 30.0, 25.0])
+        self.assertEqual(r[9], [0.0, 30.0, 25.0])
+
+    def test_slide_clip_in_centimetres(self):
+        """A clip with location keys (the lid also slides 10 cm along its bone): the AS_ file carries them scaled like
+        the rest, so the reimport samples the rig's motion (unscaled keys would slide it 1 mm)."""
+        d = tempfile.mkdtemp()
+        r = self.val("(e, m['checks']['skeleton'])", EXPORTED + (
+            "a = rigged()\nvb.skin('#Crate')\nclip()\n"
+            "vb.animate(bpy.data.objects['SKEL_Crate'], 'pose.bones[\"lid\"].location', {1: (0, 0, 0), 30: (0, 0.1, 0)}, "
+            "interp='LINEAR')\nr_ = vb.animation('#Crate')\nassert r_.startswith('animation Crate: 1 clip'), r_\n"
+            f"e = vb.export_game('#Crate', engine='unreal', out={d!r})\nm = manifest({d!r}, 'unreal', a)\n"))
+        self.assertTrue(r[0].endswith("reimport pass"), r[0])
+        self.assertEqual(r[1], "pass")
 
     def test_glb_skin_and_animation(self):
         d = tempfile.mkdtemp()

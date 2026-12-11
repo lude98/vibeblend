@@ -137,4 +137,4 @@ def collision_name(mesh_name, i, src_name):
 from . import godot, unreal  # noqa: E402
 
 ADAPTERS = {"unreal": unreal, "godot": godot}
-VERSION = 2  # bump when an adapter's output changes (part of the export input key)
+VERSION = 3  # bump when an adapter's output changes (part of the export input key); 3: Unreal SK_/AS_ in centimetres
