@@ -4,7 +4,8 @@ extends SceneTree
 ## one directional light per capture; images as linear float32 .f32 files (top row first).
 ## Like Blender's references every capture shows the export meshes themselves (LOD0): no
 ## visibility ranges, the job's LOD levels <mesh>_LOD<n> hidden (the camera stands farther away
-## than their switch distances), no automatic mesh LOD of the importer.
+## than their switch distances), no automatic mesh LOD of the importer. A jointed prop's scene stands at its mesh's
+## install transform (its file holds the skinned mesh at the origin).
 ## Then the channel passes (spec 17 'channels'): every surface gets a substitute unshaded material with the imported
 ## textures (and their channel assignment) and the mesh's tangents; one capture per view and pass: 1, BaseColor,
 ## world normal (n * 0.5 + 0.5, Godot axes), roughness, metallic, AO.
@@ -123,8 +124,28 @@ func show_lod0():
 			gi.visible = false
 
 
+func place_rig():
+	## a jointed prop's file holds the skinned mesh in its pivot frame, at the file origin (vb_meta.gd checks that):
+	## the scene goes to the mesh's install transform, where Blender's references and the views have it (Unreal
+	## places its actor the same way); a static mesh's node carries its install in the file
+	var skel = job.get("skeleton")
+	if skel == null or not (scene is Node3D):
+		return
+	for m in job["meshes"]:
+		if m["name"] == skel["mesh"]:
+			(scene as Node3D).transform = xform(m["install"])
+
+
 func g(p) -> Vector3:
 	return Vector3(p[0], p[2], -p[1])
+
+
+func xform(flat) -> Transform3D:  # Blender row-major 4x4 (rigid) -> Godot, as in vb_meta.gd
+	var bx := g([flat[0], flat[4], flat[8]])
+	var by := g([flat[1], flat[5], flat[9]])
+	var bz := g([flat[2], flat[6], flat[10]])
+	# Godot basis columns are the images of Godot's x, y, z = Blender's x, z, -y
+	return Transform3D(Basis(bx, bz, -by), g([flat[3], flat[7], flat[11]]))
 
 
 func _init():
@@ -152,6 +173,7 @@ func _init():
 	env.environment = e
 	vp.add_child(env)
 	scene = load("%s/%s" % [job["dest"], job["meshes"][0]["file"]]).instantiate()
+	place_rig()
 	show_lod0()
 	vp.add_child(scene)
 	cam = Camera3D.new()

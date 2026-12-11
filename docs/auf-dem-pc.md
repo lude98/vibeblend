@@ -52,7 +52,7 @@ Windows 11, Blender 5.2.2 mit Desktop-GPU (Cycles auf der GPU), Unreal 5.9, Godo
 Blender mit einem eigenen Profil (die Einstellungen des Rechners blieben unberührt) und steuerten es über die Bridge,
 ohne Maus und Tastatur; Strg+Z ist dabei der Bridge-Befehl `undo` (`bpy.ops.ed.undo` im Fenster).
 
-**4, 14, 15 – Engine-Läufe.** Die ersten echten Läufe fanden sieben Fehler, alle behoben:
+**4, 14, 15 – Engine-Läufe.** Die ersten echten Läufe fanden acht Fehler, alle behoben:
 
 - Godot: `vb_meta.gd` brach mit „Cannot infer the type“ ab (gdtoolkit sieht das nicht; Godot `--check-only` schon).
 - Godot: `get_bone_global_pose` liefert nach `seek` die Ruhepose; die Clip-Proben verketten jetzt die lokalen Posen.
@@ -64,11 +64,31 @@ ohne Maus und Tastatur; Strg+Z ist dabei der Bridge-Befehl `undo` (`bpy.ops.ed.u
 - Unreal 5.9 lässt LOD-Bildschirmgrößen (`auto_compute_lod_screen_size`, `source_models`) und Socket-Namen am
   Skeletal Mesh (`socket_name` read-only) nicht mehr aus Python setzen: beides ist jetzt `warn` mit Anleitung statt
   `fail`. Die LODs selbst kommen an (Dreiecke je LOD stimmen).
+- Godot: Gelenk-Props standen in den Prüfbildern 0,25 m zu tief (Szene ohne Install-Transformation); nur der
+  Silhouettenvergleich der Kanalpässe sah es, der Materialvergleich prüft keine Silhouette.
 - Kanalprüfung: der gekippte Grünkanal fiel in Unreal nicht auf, weil das Detail der Kiste fast nur waagerecht liegt;
   die Korrelation wird jetzt auch je Achse geprüft.
 
 Grün: `UnrealLive`, `GodotLive`, `JointedLive` (Unreal und Godot), `LodUnreal`, `LodGodot`. In Arbeit: das
 Glanzverhalten in Unreal (sechstes Licht `spec`: Unreal deutlich matter als Blender und Godot) und Nanite.
+
+**Godot-Zeilen 10–13, 16, 21** (Testkiste bzw. KI-Kiste, `vb.engine_verify` mit `forward_plus` und `mobile`):
+
+| # | Lauf | Ergebnis |
+|---|---|---|
+| 10 | Lightmap | `meta pass` (UV2 wie im Manifest), material und channels pass |
+| 11 | Glas (`blend`) und Gitter (`mask`) | `meta pass` (Transparenz-Modi stimmen), material und channels pass, nachdem Alpha-Materialien aus dem Bildvergleich genommen werden (vorher Fehlalarm: die Blender-Referenz rendert alles deckend) |
+| 12 | ACMR | pass; Manifest `checks.acmr` je Mesh vorher/nachher/Datei: 2,01/0,67/1,07 und 1,88/0,68/1,16 |
+| 13 | Kompression `ORM: high`, dazu `platform='mobile'` | pass; `Crate_T_Crate_ORM.png.import`: `compress/mode=2`, `compress/high_quality=true`; Normal `compress/normal_map=1`; mobile setzt `import_etc2_astc=true` im Prüfprojekt |
+| 16 | Clip startet offen | `meta pass`: Godot behält das erste Bild des Clips. material und channels pass, nachdem `vb_render.gd` Gelenk-Props an ihre Install-Transformation stellt (vorher stand die Kiste in den Godot-Bildern 0,25 m zu tief; die Datei hält das Skinned Mesh im Ursprung, Blender und Unreal setzen es an `install`) |
+| 21 | KI-Kiste (`vb.intake` → `vb.finalize` → `vb.engine_verify`) | finalize 32 s (GPU-Bake 15 s bei 1024 px), meta, material und channels pass |
+
+**20 – Look eines KI-Assets.** KI-Kiste mit 60 000 Dreiecken und eingebackenem Licht, Blätter (oben Material, unten
+Clay) vom rohen Import, nach `vb.finalize` mit `delight='auto'` und nach `vb.bake(delight=None)`. finalize 113 s
+(Auflösung aus der Texeldichte 4096×2048, GPU-Bake 46 s). Holzfarbe und Stahlschiene bleiben erhalten; `auto` hellt den
+eingebackenen Schatten unter der Schiene auf, ohne die Grundfarbe zu verschieben, `None` lässt ihn wie im Import.
+Befund: das Loch, das `clean` schließt, wird in beiden Fällen ein schwarzer Fleck. Die Rückprojektion schießt durch
+das Loch im Import und trifft die Innenwand. Gefüllte Flächen sollten ihre Farbe aus der Umgebung bekommen (Roadmap).
 
 **6 – Undo im Fenster: bestanden.** Jeder Schritt, der etwas tat, ist ein eigener Undo-Schritt; Schritte mit
 `: unchanged` legen keinen an. Nach `vb.finalize` (lief: plan, pivot, unwrap, export, qa) nimmt Strg+Z der Reihe nach

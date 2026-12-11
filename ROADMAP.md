@@ -16,13 +16,13 @@ State: December 2026. VibeBlend 2.0.0 is feature-complete for hard-surface props
 
 These runs need a desktop with a GPU, Unreal 5.9 or Godot 4.7, or a person at the Blender window. Commands, expected results and the results so far are in [docs/auf-dem-pc.md](docs/auf-dem-pc.md).
 
-**Done on Windows (December 2026):** the engine live tests for Godot 4.7.2 and Unreal 5.9 (static props, LODs, jointed props), undo per step and permission tiers in the Blender window (runs 6, 8, 17), and the GPU views (run 7). The first real engine runs found and fixed seven bugs; Unreal 5.9 no longer lets Python set LOD screen sizes or skeletal-mesh socket names, so VibeBlend reports both as a warning with instructions.
+**Done on Windows (December 2026):** the engine live tests for Godot 4.7.2 and Unreal 5.9 (static props, LODs, jointed props), undo per step and permission tiers in the Blender window (runs 6, 8, 17), and the GPU views (run 7). The first real engine runs found and fixed eight bugs; Unreal 5.9 no longer lets Python set LOD screen sizes or skeletal-mesh socket names, so VibeBlend reports both as a warning with instructions.
 
 | Area | What is open |
 |---|---|
 | Engines | Highlight (gloss) check and Nanite in Unreal; lightmaps, transparency, ACMR and texture compression inside Unreal and Godot (runs 9–13) |
 | Jointed props | Skeleton, clips, sockets and poses in Unreal and Godot, and a clip that does not start at the rest pose (runs 14–16) |
-| AI intake | Calibration on real generator output, and timings of 2048/4096 px bakes on the GPU with up to 1M triangles (runs 18–21) |
+| AI intake | Calibration on real generator output (run 18); holes that `clean` fills get their colour from the inner wall behind the hole (a black patch): fill them from the surrounding texels |
 | GPU | Game-asset benchmarks (run 5) |
 | macOS | First run on a real Mac |
 
