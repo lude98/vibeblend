@@ -140,6 +140,11 @@ Inneren des Highs (etwa zwischen den Windungen eines Seilknotens) und ergäben e
 Diese Pixel bekommen in der Normal-Map die Normale des Lows (flach im Tangentenraum). Sonst meldet sie `tex.normal`,
 und ein Shader würde sie von hinten beleuchten.
 
+In den Farb-Maps (Grundfarbe, Metallic, Roughness) nehmen solche Pixel und die, deren Strahlen auch gemittelt kein
+High fanden, die Farbe ihrer Umgebung an (bis 64 Pixel weit nach innen gewachsen). Das betrifft vor allem den
+KI-Eingang: `clean` schließt ein Loch im Import, die Strahlen vom geschlossenen Low gehen durch das Loch und treffen
+die Innenwand von hinten. Ohne die Füllung wurde das Loch ein schwarzer Fleck.
+
 ## Textursets und UDIM
 
 Jedes Texturset (`texsets=`) bekommt eigene Bilder (`T_Crate_<Set>_AO`). Mit `unwrap(udim=True)` entsteht je Kachel

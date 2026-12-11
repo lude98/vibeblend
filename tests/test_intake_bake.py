@@ -40,6 +40,17 @@ class Bake(BlenderCase):
             n = np.array(px) * 2 - 1
             self.assertLess(np.degrees(np.arccos(n[2] / np.linalg.norm(n))), 5.0, r[3])
 
+    def test_filled_hole_takes_the_surrounding_colour(self):
+        # clean closes the import's hole; rays from the low pass through the hole and hit the inner wall's back face,
+        # which made a dark patch: those texels take the colour around them
+        r = self.val("(hole, near)", IB + (
+            "t = ki_chain('H1')\nvb.bake('#H1', budget_s=600)\n"
+            "hole = sample('T_H1_BaseColor_Baked', 'H1', at(t, (0.2, 0.3, 0.2)))[:3]\n"
+            "near = sample('T_H1_BaseColor_Baked', 'H1', at(t, (0.1, 0.3, 0.2)))[:3]\n"))
+        hole, near = r
+        self.assertGreater(hole[0] - hole[2], 0.1, r)                # wood hue, not the inner wall's shadow
+        self.assertLess(float(np.abs(np.subtract(hole, near)).mean()), 0.08, r)
+
     def test_spikes_do_not_raise_the_cage(self):
         r = self.val("(G.bakemaps.auto_cage(low, hs, q=G.bakemaps.CAGE_Q), G.bakemaps.auto_cage(low, hs))", IB + (
             "t = ki_chain('B2', spikes=20, fragments=0)\na = G.asset.resolve('#B2')\n"

@@ -22,7 +22,7 @@ These runs need a desktop with a GPU, Unreal 5.9 or Godot 4.7, or a person at th
 |---|---|
 | Engines | Highlight (gloss) check and Nanite in Unreal; lightmaps, transparency, ACMR and texture compression inside Unreal and Godot (runs 9–13) |
 | Jointed props | Skeleton, clips, sockets and poses in Unreal and Godot, and a clip that does not start at the rest pose (runs 14–16) |
-| AI intake | Calibration on real generator output (run 18); holes that `clean` fills get their colour from the inner wall behind the hole (a black patch): fill them from the surrounding texels |
+| AI intake | Calibration on real generator output (run 18) |
 | GPU | Game-asset benchmarks (run 5) |
 | macOS | First run on a real Mac |
 

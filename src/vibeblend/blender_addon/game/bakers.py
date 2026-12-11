@@ -349,6 +349,9 @@ def _match_cage(cage, low):
 
 
 _HITS = {}  # (job folder, low, highs, extrusion, cage, size, tile) -> (straight hits (packed bits), part, fill pixels)
+_BACK = {}  # same key -> pixels whose straight ray hit a back face of the high (packed bits)
+FILL_RINGS, FILL_BLOCK = 64, 256   # colour fill of such pixels: rings grown inward, per block of the texture
+_RASTER = {"mod": None}  # raster as bake_unit got it (the worker loads modules by path, not as a package)
 
 
 def _missed_faces(me, miss, size):
@@ -404,6 +407,7 @@ def _forget():
             bpy.data.objects.remove(part)
             bpy.data.meshes.remove(me)
     _HITS.clear()
+    _BACK.clear()
 
 
 def _hits(job, low, highs, size, cov, kw, tile):
@@ -437,6 +441,46 @@ def _hits(job, low, highs, size, cov, kw, tile):
     else:
         fill = None
     return got, part, fill
+
+
+def _backfacing():
+    """Emission 1 where the bake ray met a back face of the high."""
+    def color(nodes, links):
+        return nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"]
+    return emission(color)
+
+
+def _back(job, low, highs, size, kw, tile):
+    """Pixels whose straight ray hit a back face of the high: it entered through a hole of the high (an AI import
+    whose hole clean closed on the low; a ray that finds nothing behind the hole is a miss) or started inside it; the
+    colour found there is the inner wall's."""
+    key = (job.out, low.name, tuple(o.name for o in highs), kw["extrusion"], kw["cage"], size, tile)
+    if key not in _BACK:
+        _BACK[key] = np.packbits(bake_pair(low, highs, size, "EMIT", high_build=_backfacing(), **kw)[..., 0] > 0.5)
+    w, h = size
+    return np.unpackbits(_BACK[key], count=w * h).reshape(h, w).astype(bool)
+
+
+def _fill_from_around(arr, keep, bad):
+    """Pixels in bad take the colour grown in from the known pixels (keep) around them, up to FILL_RINGS rings,
+    block by block (the texture can be large; holes are small)."""
+    raster = _RASTER["mod"]
+    out = arr.copy()
+    h, w = bad.shape
+    ys, xs = np.nonzero(bad)
+    r, bs = FILL_RINGS, FILL_BLOCK
+    for by in range(ys.min() // bs * bs, ys.max() + 1, bs):
+        for bx in range(xs.min() // bs * bs, xs.max() + 1, bs):
+            sb = bad[by:by + bs, bx:bx + bs]
+            if not sb.any():
+                continue
+            y0, x0 = max(by - r, 0), max(bx - r, 0)
+            sub = raster.dilate(arr[y0:min(by + bs + r, h), x0:min(bx + bs + r, w)],
+                                keep[y0:min(by + bs + r, h), x0:min(bx + bs + r, w)], r)
+            sub = sub.reshape(sub.shape[:2] + arr.shape[2:])
+            win = sub[by - y0:by - y0 + sb.shape[0], bx - x0:bx - x0 + sb.shape[1]]
+            out[by:by + bs, bx:bx + bs][sb] = win[sb]
+    return out
 
 
 def _projected(job, low, highs, size, cov, tile, kw, kind, n, **b):
@@ -481,8 +525,11 @@ def _pair(job, u, objs, size, cov, tile=0):
     if m == "id":
         slots = {o.name: [_constant(c) for c in cols] for o, cols in zip(highs, prm["colors"])}
         return proj("EMIT", 3, high_slots=slots), None
-    if m in CHANNEL:
-        return proj("EMIT", 3 if m == "basecolor" else 1, high_make=lambda o: channel_materials(o, m)), None
+    if m in CHANNEL:  # texels whose ray found no high, or met a back face of it, take the colour around them
+        arr, got = _projected(job, low, highs, size, cov, tile, kw, "EMIT", 3 if m == "basecolor" else 1,
+                              high_make=lambda o: channel_materials(o, m))
+        bad = cov & (~got | _back(job, low, highs, size, kw, tile))
+        return (_fill_from_around(arr, cov & ~bad, bad) if bad.any() and (cov & ~bad).any() else arr), None
     if m == "height":
         return _height(job, low, highs, size, cov, tile, kw, prm), None
     raise ValueError(f"map {m!r} has no projection recipe yet")
@@ -652,6 +699,7 @@ def _tile_uv(objs, k):
 
 def bake_unit(job, u, raster):
     """Per UDIM tile of the unit: (tile, image, mask, hit or None) at the target resolution."""
+    _RASTER["mod"] = raster
     objs = [job.objects[n] for n in u["objects"]]
     w, h = u["res"]
     ss = int(u.get("ss", 1))

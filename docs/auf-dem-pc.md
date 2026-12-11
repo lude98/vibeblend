@@ -86,9 +86,11 @@ Glanzverhalten in Unreal (sechstes Licht `spec`: Unreal deutlich matter als Blen
 **20 – Look eines KI-Assets.** KI-Kiste mit 60 000 Dreiecken und eingebackenem Licht, Blätter (oben Material, unten
 Clay) vom rohen Import, nach `vb.finalize` mit `delight='auto'` und nach `vb.bake(delight=None)`. finalize 113 s
 (Auflösung aus der Texeldichte 4096×2048, GPU-Bake 46 s). Holzfarbe und Stahlschiene bleiben erhalten; `auto` hellt den
-eingebackenen Schatten unter der Schiene auf, ohne die Grundfarbe zu verschieben, `None` lässt ihn wie im Import.
-Befund: das Loch, das `clean` schließt, wird in beiden Fällen ein schwarzer Fleck. Die Rückprojektion schießt durch
-das Loch im Import und trifft die Innenwand. Gefüllte Flächen sollten ihre Farbe aus der Umgebung bekommen (Roadmap).
+eingebackenen Schatten unter der Schiene auf, ohne die Grundfarbe zu verschieben, `None` lässt ihn wie im Import
+(Rotkanal im Blatt direkt unter der Schiene 118 statt 110, auf der freien Fläche 127 in beiden Fällen).
+Befund: das Loch, das `clean` schließt, wurde in beiden Fällen ein schwarzer Fleck. Die Rückprojektion schoss durch
+das Loch im Import und traf die Innenwand von hinten. Behoben: solche Texel der Farb-Maps nehmen die Farbe ihrer
+Umgebung an (`docs/bake.md`, Test `test_filled_hole_takes_the_surrounding_colour`).
 
 **6 – Undo im Fenster: bestanden.** Jeder Schritt, der etwas tat, ist ein eigener Undo-Schritt; Schritte mit
 `: unchanged` legen keinen an. Nach `vb.finalize` (lief: plan, pivot, unwrap, export, qa) nimmt Strg+Z der Reihe nach
