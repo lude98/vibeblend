@@ -53,6 +53,12 @@ class Pack(unittest.TestCase):
     def test_empty(self):
         self.assertEqual(uvpack.pack([], 0.01), (0.0, None))
 
+    def test_many_islands_stay_with_blender(self):  # about cubic in the island count: 1024 islands took 212 s
+        rng = random.Random(2)
+        rects = [(rng.uniform(0.002, 0.08), rng.uniform(0.002, 0.08)) for _ in range(uvpack.MAX_ISLANDS + 1)]
+        self.assertEqual(uvpack.pack(rects, 0.004), (0.0, None))
+        self.assertIsNotNone(uvpack.pack(rects[:uvpack.MAX_ISLANDS // 4], 0.004)[1])
+
 
 class MinRect(unittest.TestCase):
     def test_axis_aligned_stays(self):

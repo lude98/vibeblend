@@ -116,6 +116,11 @@ Befund: das Loch, das `clean` schließt, wurde in beiden Fällen ein schwarzer F
 das Loch im Import und traf die Innenwand von hinten. Behoben: solche Texel der Farb-Maps nehmen die Farbe ihrer
 Umgebung an (`docs/bake.md`, Test `test_filled_hole_takes_the_surrounding_colour`).
 
+**5 – Benchmarks: gelaufen** ([benchmark-game.md](benchmark-game.md)). Testkiste von der Grobform bis zum geprüften
+Export in 7,3 s und 249 Tokens; alle Budgets aus Spec 20 eingehalten. AO-Bake 2048² mit GPU 58 s, mit CPU 114 s; bei
+512² sind beide etwa gleich schnell (5 gegen 7 s, die Übergabe an den Worker überwiegt). Befund: das Skript rief
+`pivot` nicht auf, `merge` und `export` liefen nie, und `vb.finalize` meldete „unverändert“ mit sieben Zeilen. Behoben.
+
 **6 – Undo im Fenster: bestanden.** Jeder Schritt, der etwas tat, ist ein eigener Undo-Schritt; Schritte mit
 `: unchanged` legen keinen an. Nach `vb.finalize` (lief: plan, pivot, unwrap, export, qa) nimmt Strg+Z der Reihe nach
 qa, export und unwrap zurück; ab unwrap meldet `vb.status` `unwrap stale (the file holds another run: undo or an

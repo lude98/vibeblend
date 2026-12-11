@@ -44,6 +44,8 @@ Measured with `tools/benchmark.py` against Blender 5.3, headless. Text tokens ar
 | Four views in one image instead of four screenshots | 262 | 6132 | 96 % |
 | MCP tool schemas (6 tools, loaded on demand) | 665 | | |
 
+The game-asset pipeline takes the test crate from rough shape to a checked Unreal and Godot export in 7 s and 249 tokens. An AO bake at 2048² takes 58 s on a desktop GPU and 114 s on the CPU ([docs/benchmark-game.md](docs/benchmark-game.md)).
+
 ## Installation
 
 ### 1. Python package (CLI and MCP server)

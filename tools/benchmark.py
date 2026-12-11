@@ -106,7 +106,8 @@ def timed(fn):
     t = time.perf_counter(); line = fn()
     return line, round(time.perf_counter() - t, 3)
 def run_all(out, first=False):
-    calls = [('plan', lambda: vb.plan('#Crate')), ('hardsurface', lambda: vb.hardsurface('#Crate')),
+    calls = [('plan', lambda: vb.plan('#Crate')), ('pivot', lambda: vb.pivot('#Crate')),
+             ('hardsurface', lambda: vb.hardsurface('#Crate')),
              ('freeze', lambda: vb.freeze('#Crate')),
              ('unwrap', lambda: vb.unwrap('#Crate', layout=layout_A) if first else vb.unwrap('#Crate')),
              ('bake', lambda: vb.bake('#Crate', budget_s=600)), ('merge', lambda: vb.merge('#Crate')),
@@ -169,7 +170,7 @@ def game(c, res=512):
     full, status, again, moved, light, heavy, bakes, fin_same, fin_moved = ast.literal_eval(row)
     total_tok = sum(tok(line) for _n, line, _s in full) + tok(status)
     lines = ["", f"## Game-asset pipeline (test crate, {res}x{res} texture set)", "",
-             "Fixture -> plan, hardsurface, freeze, unwrap (layout A), AO bake (bake worker), merge, export "
+             "Fixture -> plan, pivot, hardsurface, freeze, unwrap (layout A), AO bake (bake worker), merge, export "
              "Unreal + Godot with reimport check. Tokens = what the AI reads back.", "",
              "| Step | s | Tokens | Output |", "|---|---:|---:|---|"]
     for n, line, s in full:

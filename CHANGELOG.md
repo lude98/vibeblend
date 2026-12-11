@@ -31,6 +31,11 @@ geprüften Export für Unreal und Godot (`vb.finalize`).
   schon gemachter Export wird neu gebaut (Adapter-Version 3).
 - **Löcher im KI-Import:** Texel der Farb-Maps, deren Strahl die Rückseite des Highs traf oder nichts fand, nehmen die
   Farbe ihrer Umgebung an. Vorher wurde ein von `clean` geschlossenes Loch ein schwarzer Fleck.
+- **UV-Packer bei vielen Inseln:** ab 400 Inseln bleibt das Layout von Blenders Packer. Der eigene Packer
+  (MaxRects) wächst etwa kubisch mit der Inselzahl (256 Inseln 3 s, 1024 Inseln 212 s); ein KI-Import mit 500 000
+  oder 1 Mio. Dreiecken (Low mit 400 000 Dreiecken, Tausende Inseln) blieb deshalb über eine Stunde in `unwrap`.
+- **Benchmark:** `tools/benchmark.py --section game` ruft `pivot` mit auf; ohne liefen `merge` und `export` nie, und
+  `vb.finalize` meldete „unverändert“ mit sieben Zeilen.
 - **Undo im Fenster:** ein Bridge-Aufruf bekommt nur noch dann den Undo-Punkt „VibeBlend exec“, wenn er nach seinem
   letzten Schritt etwas geändert hat. Abfragen wie `vb.status` füllen Blenders Undo-Verlauf nicht mehr, und das erste
   Strg+Z nach `vb.finalize` nimmt den letzten Schritt zurück.

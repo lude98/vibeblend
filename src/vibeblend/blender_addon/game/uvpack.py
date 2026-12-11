@@ -8,6 +8,10 @@ import math
 
 import numpy as np
 
+# pack() is about cubic in the island count (256 islands 3 s, 512 21 s, 1024 212 s): with more, Blender's layout stays.
+# An AI mesh kept at 400k triangles unwraps into thousands of islands, and the 1M-triangle intake ran into a timeout.
+MAX_ISLANDS = 400
+
 
 def _hull(pts):
     """Convex hull (monotone chain) of n x 2 points, counter-clockwise, without repeating the first point."""
@@ -94,8 +98,9 @@ def _place(sizes, size):
 
 def pack(rects, margin, iters=22):
     """Largest scale s with every island (w * s, h * s) plus margin around it in the unit square: (s, [(x, y,
-    turned)]) with (x, y) the island's corner (margin / 2 inside its padded cell), or (0, None)."""
-    if not rects:
+    turned)]) with (x, y) the island's corner (margin / 2 inside its padded cell), or (0, None), also above
+    MAX_ISLANDS."""
+    if not rects or len(rects) > MAX_ISLANDS:
         return 0.0, None
     area = sum(w * h for w, h in rects)
     if area <= 0.0:
