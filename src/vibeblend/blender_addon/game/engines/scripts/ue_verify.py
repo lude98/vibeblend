@@ -255,6 +255,9 @@ def pipeline():
     cm.use_high_precision_tangent_basis = True
     cm.use_full_precision_u_vs = True
     pl.mesh_pipeline.import_collision_according_to_mesh_name = True
+    if hasattr(unreal, "InterchangeMeshCollision"):  # the file's UCX_ bodies are the collision; a mesh without them
+        # gets none (Unreal's default generates an 18-DOP hull, PC row 21)
+        set_props(pl.mesh_pipeline, fallback_collision_type=unreal.InterchangeMeshCollision.NONE)
     pl.mesh_pipeline.build_nanite = bool(JOB.get("nanite"))
     if JOB.get("lightmap"):  # the file carries its own lightmap UV2: no generated one
         pl.mesh_pipeline.set_editor_property("generate_lightmap_u_vs", False)
@@ -998,12 +1001,13 @@ def make_sockets(sm, skel, bones):
     return found
 
 
-def reference_world(skeleton_pose):
-    """{bone: rigid 4x4 (cm) in the reference pose} through AnimPoseExtensions; None when this build lacks the API."""
+def reference_world(skeleton):
+    """{bone: rigid 4x4 (cm) in the reference pose of a Skeleton} through AnimPoseExtensions; None when this build
+    lacks the API."""
     ape = unreal.AnimPoseExtensions
     if not (hasattr(ape, "get_reference_pose") and hasattr(ape, "get_bone_pose") and hasattr(ape, "get_bone_names")):
         return None
-    ref = ape.get_reference_pose(skeleton_pose)
+    ref = ape.get_reference_pose(skeleton)
     return {str(n): transform_matrix(ape.get_bone_pose(ref, n, unreal.AnimPoseSpaces.WORLD))
             for n in ape.get_bone_names(ref)}
 
@@ -1039,14 +1043,12 @@ def check_skeletal(m, dest):
     v["slots"] = [str(st.get_editor_property("material_slot_name")) for st in sm.get_editor_property("materials")]
     if v["slots"] != ex["slots"]:
         finding(f"{name}: material slots {v['slots']}, expected {ex['slots']}")
-    # sequences first: the animated poses are the reference pose's route (an AnimPose comes from an animation)
     seqs = {c: find_sequence(dest, c, a) for c, a in anims.items()}
-    probe = next((q for q in seqs.values() if q is not None), None)
     ref = None
-    try:
-        if probe is not None:
-            opts = unreal.AnimPoseEvaluationOptions()
-            ref = reference_world(unreal.AnimPoseExtensions.get_anim_pose_at_time(probe, 0.0, opts))
+    try:   # the reference pose comes from the skeleton (UE 5.9: GetReferencePose takes a Skeleton)
+        skeleton = sm.get_editor_property("skeleton")
+        if skeleton is not None:
+            ref = reference_world(skeleton)
     except Exception as e:  # noqa: BLE001 - the pose API differs between engine versions
         REPORT.setdefault("notes", []).append(f"pose API: {type(e).__name__}: {e}"[:300])
     api = ref is not None and not POSE_GAPS

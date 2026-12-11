@@ -91,6 +91,16 @@ Grün: `UnrealLive`, `GodotLive`, `JointedLive` (Unreal und Godot), `LodUnreal`,
 | 16 | Clip startet offen | `meta pass`: Godot behält das erste Bild des Clips. material und channels pass, nachdem `vb_render.gd` Gelenk-Props an ihre Install-Transformation stellt (vorher stand die Kiste in den Godot-Bildern 0,25 m zu tief; die Datei hält das Skinned Mesh im Ursprung, Blender und Unreal setzen es an `install`) |
 | 21 | KI-Kiste (`vb.intake` → `vb.finalize` → `vb.engine_verify`) | finalize 32 s (GPU-Bake 15 s bei 1024 px), meta, material und channels pass |
 
+**Unreal-Zeilen 9–13, 16, 21:**
+
+| # | Lauf | Ergebnis |
+|---|---|---|
+| 9 | Lightmap | `meta pass` (Lightmap-UV aus der Datei), material und channels pass |
+| 11 | Glas (`blend`) und Gitter (`mask`) | meta, material und channels pass |
+| 13 | Kompression `ORM: high` | meta, material und channels pass |
+| 16 | Clip startet offen | `meta warn`: Dreiecke und Socket-Namen sind in Unreal 5.9 nicht aus Python lesbar bzw. setzbar. Die Posen blieben ungeprüft, weil `get_reference_pose` in Unreal 5.9 ein Skelett statt einer Pose nimmt; behoben. Die Posen werden jetzt geprüft und zeigen einen echten Fehler: die Translationen der Animation (`AS_`-Datei) kommen in Unreal um den Faktor 100 zu klein an (Deckel 0,387 m daneben, Drehung stimmt). In Arbeit |
+| 21 | KI-Kiste | finalize 38 s, material und channels pass; meta fiel zuerst durch: Unreal erzeugte beim Import selbst eine konvexe Hülle, obwohl das Asset keine Kollision hat. Behoben (`fallback_collision_type` NONE), danach meta pass |
+
 **20 – Look eines KI-Assets.** KI-Kiste mit 60 000 Dreiecken und eingebackenem Licht, Blätter (oben Material, unten
 Clay) vom rohen Import, nach `vb.finalize` mit `delight='auto'` und nach `vb.bake(delight=None)`. finalize 113 s
 (Auflösung aus der Texeldichte 4096×2048, GPU-Bake 46 s). Holzfarbe und Stahlschiene bleiben erhalten; `auto` hellt den

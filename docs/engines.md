@@ -65,7 +65,8 @@ Geprüft werden:
 - UV-Kanäle, Tangenten und Material-Slots;
 - Texturen: sRGB nur für BaseColor, Normal-Kompression, ORM-Kanäle (Roughness G, Metallic B);
 - Kollision: Unreal schießt Strahlen durch die Mitte jedes Körpers gegen alle Körper, Godot vergleicht die Grenzen
-  der Körperpunkte;
+  der Körperpunkte. Der Unreal-Import nimmt nur die `UCX_`-Körper der Datei; eine eigene Hülle für ein Mesh ohne
+  Kollision erzeugt er nicht (`fallback_collision_type` NONE, Unreals Vorgabe wäre ein 18-DOP);
 - Sockets bzw. Marker;
 - ACMR (nur Godot, nur Information, kein Befund): `values[<Mesh>]["acmr"]` ist die ACMR der importierten Flächen (FIFO 16),
   zum Vergleich mit dem dritten Wert (`datei`) von `checks.acmr` im Manifest (nicht mit `nachher`: der zählt Blender-Vertices);

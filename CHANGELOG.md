@@ -21,6 +21,9 @@ geprüften Export für Unreal und Godot (`vb.finalize`).
   durch dessen Helligkeit, die Glanzprüfung sah ein mattes Unreal); mit `nanite=True` zeigen die Prüfbilder einen
   Fallback aus dem vollen Mesh mit den Tangenten der Datei (der reduzierte Fallback von Unreal 5.9 hat bei Explicit
   Tangents keine).
+- **Unreal-Import:** keine eigene Kollisionshülle mehr für Meshes ohne `UCX_` (Unreal erzeugte ein 18-DOP, und
+  `meta` meldete einen Körper zu viel); die Posen eines Gelenk-Props werden in Unreal 5.9 wirklich geprüft
+  (`get_reference_pose` nimmt dort das Skelett).
 - **Löcher im KI-Import:** Texel der Farb-Maps, deren Strahl die Rückseite des Highs traf oder nichts fand, nehmen die
   Farbe ihrer Umgebung an. Vorher wurde ein von `clean` geschlossenes Loch ein schwarzer Fleck.
 - **Undo im Fenster:** ein Bridge-Aufruf bekommt nur noch dann den Undo-Punkt „VibeBlend exec“, wenn er nach seinem
