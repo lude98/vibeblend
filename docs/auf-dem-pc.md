@@ -134,9 +134,10 @@ Offen:
 
 - `lowpoly` reduziert nicht, weil schon die Halbierung die Silhouettengrenze von 0,5 px reißt. Das liegt am Maximum
   über alle Messpunkte: Nur 6 von 337 000 Punkten liegen darüber, das 99,9-%-Quantil liegt bei 0,41 px.
-- Die unwrap-Zeile meldet auf diesem Low eine UV-Nutzung von 107 %, also überlappende UVs; das ist noch nicht
-  untersucht.
-- Den 1-Mio.-Lauf mit Bake bei 2048 und 4096 px nach den Fixes wiederholen.
+- Die unwrap-Zeile meldet auf diesem Low eine UV-Nutzung von 107 %, also überlappende UVs. Der 1-Mio.-Lauf
+  hängt nicht mehr (Bau 81 s, Intake 14 s, finalize 156 s), endet aber bei `unwrap` mit „UVs outside the 0-1
+  tile“, zurückgerollt. Blenders Layout für über 400 Inseln passt hier also nicht in die Kachel; noch nicht
+  untersucht. Danach den Bake bei 2048 und 4096 px messen.
 
 `MAX_TRIS` bleibt bei 400 000.
 
