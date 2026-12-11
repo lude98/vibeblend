@@ -305,6 +305,15 @@ def _post_edit(obj):
         f()
 
 
+def _apply_nanite(sm, ns, sub):
+    """Write the Nanite settings back and rebuild."""
+    if hasattr(sub, "set_nanite_settings"):
+        sub.set_nanite_settings(sm, ns, True)
+    else:
+        sm.set_editor_property("nanite_settings", ns)
+        _post_edit(sm)
+
+
 def nanite_tangents(dest):
     """Profile nanite=True (spec 17): Nanite on and explicit tangents, so Nanite shades with the file's MikkTSpace
     tangents (the ones the normal map was baked against) instead of deriving its own."""
@@ -319,13 +328,37 @@ def nanite_tangents(dest):
             ns = sm.get_editor_property("nanite_settings")
             ns.set_editor_property("enabled", True)
             ns.set_editor_property("explicit_tangents", True)
-            if hasattr(sub, "set_nanite_settings"):
-                sub.set_nanite_settings(sm, ns, True)
-            else:
-                sm.set_editor_property("nanite_settings", ns)
-                _post_edit(sm)
+            _apply_nanite(sm, ns, sub)
         except Exception as e:  # reported; meta then fails on what it reads back
             finding(f"{m['name']}: Nanite settings not set ({type(e).__name__}: {e})"[:300])
+
+
+def nanite_capture_fallback(dest):
+    """Profile nanite=True, captures of the verify project only (nothing is saved): the fallback mesh becomes the input
+    mesh (100 % of the triangles, error 0). The verify project renders at SM5, below Nanite, so the captures draw the
+    fallback mesh. UE 5.9 builds the reduced fallback of an explicit-tangent mesh with zero tangents (NaniteBuilder,
+    BuildCoarseRepresentation: it computes tangents only for meshes without explicit ones), and a zero tangent frame
+    drops the normal map. The input mesh carries the file's tangents, the ones Nanite shades with."""
+    if not JOB.get("nanite") or JOB.get("save"):
+        return
+    sub = _lod_sub()
+    for m in JOB["meshes"]:
+        sm = unreal.load_asset(f"{dest}/{m['name']}")
+        if sm is None:
+            continue
+        try:
+            ns = sm.get_editor_property("nanite_settings")
+            ns.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
+            ns.set_editor_property("fallback_percent_triangles", 1.0)
+            ns.set_editor_property("fallback_relative_error", 0.0)
+            _apply_nanite(sm, ns, sub)
+        except Exception as e:  # noqa: BLE001 - the material check then shows the reduced fallback without detail
+            REPORT.setdefault("notes", []).append(
+                f"{m['name']}: full fallback for the captures not set ({type(e).__name__}: {e})"[:300])
+            continue
+        REPORT.setdefault("notes", []).append(
+            f"{m['name']}: the captures show the Nanite fallback built from the input mesh with the file's tangents "
+            f"(the reduced fallback of an explicit-tangent mesh has none in UE 5.9)")
 
 
 def check_nanite(sm, name, v):
@@ -639,6 +672,13 @@ def write_f32(path, w, h, pixels):
         f.write(a.tobytes())
 
 
+def read_raw(world, rt):
+    """The render target's float pixels as rendered. normalize=False: by default Unreal divides an image whose
+    maximum exceeds 1 by that maximum, so one metal highlight (14x under the 'spec' light) dims the whole image and
+    the light ratios between images break."""
+    return unreal.RenderingLibrary.read_render_target_raw(world, rt, False)
+
+
 def place(eas, sm, m):
     """An actor with the mesh at its install transform for the captures, LOD0 forced: Blender's references show the
     export mesh itself, Unreal would pick the LOD by the screen size it computes for the capture view."""
@@ -651,6 +691,7 @@ def place(eas, sm, m):
 
 def render(dest, world, eas):
     res = int(JOB["res"])
+    nanite_capture_fallback(dest)  # after the meta check: that reads the asset as imported
     actors = [place(eas, unreal.load_asset(f"{dest}/{m['name']}"), m) for m in JOB["meshes"]]
     unreal.AutomationLibrary.finish_loading_before_screenshot()
     rt = unreal.RenderingLibrary.create_render_target2d(world, res, res, unreal.TextureRenderTargetFormat.RTF_RGBA32F)
@@ -678,7 +719,7 @@ def render(dest, world, eas):
             sun = eas.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 0),
                                              unreal.MathLibrary.make_rot_from_x(ue_dir(travel)))
             cc.capture_scene()
-            px = unreal.RenderingLibrary.read_render_target_raw(world, rt)
+            px = read_raw(world, rt)
             fn = f"{view['name']}_{light}.f32"
             write_f32(os.path.join(OUT, fn), res, res, px)
             images[view["name"]][light] = fn
@@ -805,7 +846,7 @@ def render_channels(dest, world, eas, chm, tex, chm_vt=None):
                 mel.update_material_instance(mi)
             unreal.AutomationLibrary.finish_loading_before_screenshot()
             cc.capture_scene()
-            px = unreal.RenderingLibrary.read_render_target_raw(world, rt)
+            px = read_raw(world, rt)
             fn = f"{view['name']}_ch_{p}.f32"
             write_f32(os.path.join(OUT, fn), res, res, px)
             images[view["name"]][p] = fn

@@ -243,7 +243,8 @@ Dateinamen unter Windows unterscheiden keine Groß- und Kleinschreibung. Andere 
 
 ## Offscreen-Render
 
-- **Unreal:** Der Render läuft im Commandlet (`-AllowCommandletRendering -dx12`) mit einem orthografischen `SceneCapture2D` (`SCS_SCENE_COLOR_HDR`, `RTF_RGBA32F`), nachdem die Shader fertig geladen sind. Ausgelesen wird über `read_render_target_raw`. Reine Metadaten-Läufe in einem vorbereiteten Projekt starten mit `-nullrhi`. Imports und der erste Lauf in einem Projekt brauchen ein RHI, weil sie Materialien kompilieren.
+- **Unreal:** Der Render läuft im Commandlet (`-AllowCommandletRendering -dx12`) mit einem orthografischen `SceneCapture2D` (`SCS_SCENE_COLOR_HDR`, `RTF_RGBA32F`), nachdem die Shader fertig geladen sind. Ausgelesen wird über `read_render_target_raw` mit `normalize=False`: Sonst teilt Unreal ein Bild, dessen hellster
+Pixel über 1 liegt, durch diesen Wert, und ein einzelnes Glanzlicht dunkelt das ganze Bild ab. Reine Metadaten-Läufe in einem vorbereiteten Projekt starten mit `-nullrhi`. Imports und der erste Lauf in einem Projekt brauchen ein RHI, weil sie Materialien kompilieren.
 - **Godot:** `SubViewport` mit HDR-2D, schwarzer Umgebung und linearem Tonemapping, `DirectionalLight3D`, je Renderer ein Lauf (`--rendering-method forward_plus|mobile`).
 - **Bildformat `.f32`:** `b"VBF1"` + `uint32` Breite, Höhe, Kanäle (little-endian) + float32-Daten, oberste Zeile zuerst, linear.
 
@@ -316,19 +317,22 @@ Auftrag (Godot importiert Loop sonst aus). Unreal-Läufe mit Skelett prüfen nur
   Engine-API liefert, zeigt der Test nicht.
   gdtoolkit: `pip install gdtoolkit` oder `VIBEBLEND_GDTOOLKIT` auf ein Python damit (auch dessen venv-Ordner oder
   `gdparse`); ohne gdtoolkit wird der Test übersprungen.
-- Glanzverhalten (`gloss` in `material`) ist mit synthetischen GGX-Bildern und der Fake-Engine (`no_specular`)
-  getestet, aber noch in keiner Engine gelaufen. Die Toleranz (Faktor 2) und die Kappung (16-fach) werden beim
-  ersten Lauf auf dem PC kalibriert.
+- Glanzverhalten (`gloss` in `material`) ist mit synthetischen GGX-Bildern, der Fake-Engine (`no_specular`) und in
+  Unreal 5.9 und Godot 4.7.2 gelaufen. Erster Lauf in Unreal: Roughness 0,65 log2 0,396 (Blender) gegen 0,395–0,398,
+  Metall bei Roughness 0,35 4,0 gegen 4,0. Die Toleranz (Faktor 2) und die Kappung (16-fach) blieben.
 - `channels` ist mit Fake-Engine-Läufen und synthetischen Bildern getestet (vertauschte ORM-Kanäle, BaseColor
   linear, Grünkanal gekippt, Normal-Map fehlt, falsche Achsen, verschobene Silhouette, Kompressionsrauschen, Asset
   ohne BaseColor- und ORM-Map). Hat nur ein Teil der Materialien eine Map, rendert Blender die übrigen Slots in
-  diesem Pass weiß, die Engine ihren Standardwert: Das fällt durch und ist noch nicht gelöst. In
-  Unreal und Godot ist die Prüfung noch nie gelaufen (hier keine Engine). Die Schwellen sind geschätzt und werden
-  beim ersten Lauf auf dem PC kalibriert.
+  diesem Pass weiß, die Engine ihren Standardwert: Das fällt durch und ist noch nicht gelöst. In Unreal 5.9 und
+  Godot 4.7.2 ist die Prüfung gelaufen (`docs/auf-dem-pc.md`); die Schwellen blieben.
 - LODs und Umschaltgrößen beschreibt [lod-kollision.md](lod-kollision.md).
-- Nanite mit Explicit Tangents ist eingebaut, aber noch nie in Unreal gelaufen (hier keine Engine). Die
-  Eigenschaft heißt in Python `explicit_tangents` (`FMeshNaniteSettings`); fehlt sie in einer Engine-Version,
-  meldet `meta` das als Befund.
+- Nanite mit Explicit Tangents ist in Unreal 5.9 gelaufen. Die Eigenschaft heißt in Python `explicit_tangents`
+  (`FMeshNaniteSettings`); fehlt sie in einer Engine-Version, meldet `meta` das als Befund. Das Prüfprojekt rendert
+  mit Shader-Modell 5, also ohne Nanite: Die Bilder zeigen das Fallback-Mesh. Unreal 5.9 baut den reduzierten
+  Fallback eines Meshes mit Explicit Tangents ohne Tangenten, dann fehlt die Normal-Map. Für die Prüfbilder (nur im
+  Prüfprojekt, nichts wird gespeichert) wird der Fallback deshalb aus dem vollen Mesh mit den Tangenten der Datei
+  gebaut; `notes` im Bericht sagt das. Beim echten Import (`ue-import`) bleibt der reduzierte Fallback: Plattformen
+  ohne Nanite zeigen dort keine Normal-Map.
 - Bei der Testkiste trägt nur die Vorderansicht Normal-Map-Detail. Die übrigen Ansichten prüfen nur die Verhältnisse.
 - Detail innerhalb von 3 px um geometrische Kanten und Schattengrenzen wird nicht geprüft.
 - Der Pose-Test bewegt bei der Testkiste nur einen Socket auf der Drehachse (`Hinge`). Dass Sockets abseits der Achse der Drehung folgen, prüft die Testkiste nicht.

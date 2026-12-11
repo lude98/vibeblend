@@ -17,6 +17,10 @@ geprüften Export für Unreal und Godot (`vb.finalize`).
   über dem Rauschen einer glatten Fläche; ungespeicherte Ledger toter Sitzungen werden nach einem Tag aufgeräumt.
 - **Gelenk-Props in Godot:** `vb_render.gd` stellt die Szene an die Install-Transformation des Meshes; die Kiste
   stand in den Prüfbildern 0,25 m zu tief, und die Kanalpässe fielen mit Silhouettenversatz durch.
+- **Unreal-Prüfbilder:** ausgelesen mit `normalize=False` (Unreal teilte jedes Bild mit einem Glanzlicht über 1
+  durch dessen Helligkeit, die Glanzprüfung sah ein mattes Unreal); mit `nanite=True` zeigen die Prüfbilder einen
+  Fallback aus dem vollen Mesh mit den Tangenten der Datei (der reduzierte Fallback von Unreal 5.9 hat bei Explicit
+  Tangents keine).
 - **Löcher im KI-Import:** Texel der Farb-Maps, deren Strahl die Rückseite des Highs traf oder nichts fand, nehmen die
   Farbe ihrer Umgebung an. Vorher wurde ein von `clean` geschlossenes Loch ein schwarzer Fleck.
 - **Undo im Fenster:** ein Bridge-Aufruf bekommt nur noch dann den Undo-Punkt „VibeBlend exec“, wenn er nach seinem

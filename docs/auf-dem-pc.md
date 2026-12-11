@@ -52,7 +52,7 @@ Windows 11, Blender 5.2.2 mit Desktop-GPU (Cycles auf der GPU), Unreal 5.9, Godo
 Blender mit einem eigenen Profil (die Einstellungen des Rechners blieben unberührt) und steuerten es über die Bridge,
 ohne Maus und Tastatur; Strg+Z ist dabei der Bridge-Befehl `undo` (`bpy.ops.ed.undo` im Fenster).
 
-**4, 14, 15 – Engine-Läufe.** Die ersten echten Läufe fanden acht Fehler, alle behoben:
+**4, 14, 15 – Engine-Läufe.** Die ersten echten Läufe fanden zehn Fehler, alle behoben:
 
 - Godot: `vb_meta.gd` brach mit „Cannot infer the type“ ab (gdtoolkit sieht das nicht; Godot `--check-only` schon).
 - Godot: `get_bone_global_pose` liefert nach `seek` die Ruhepose; die Clip-Proben verketten jetzt die lokalen Posen.
@@ -66,11 +66,19 @@ ohne Maus und Tastatur; Strg+Z ist dabei der Bridge-Befehl `undo` (`bpy.ops.ed.u
   `fail`. Die LODs selbst kommen an (Dreiecke je LOD stimmen).
 - Godot: Gelenk-Props standen in den Prüfbildern 0,25 m zu tief (Szene ohne Install-Transformation); nur der
   Silhouettenvergleich der Kanalpässe sah es, der Materialvergleich prüft keine Silhouette.
+- Unreal: `read_render_target_raw` teilt ein Bild, dessen hellster Pixel über 1 liegt, durch diesen Wert. Das
+  Metall-Glanzlicht (14-fach unter dem Licht `spec`) dunkelte so das ganze Bild ab, und Unreal wirkte matter als
+  Blender. Jetzt `normalize=False`: alle 36 Bilder (Ansicht × Licht) liegen bei 0,96–1,03 des gemeinsamen Faktors,
+  Roughness 0,65 log2 0,396 (Blender) gegen 0,395–0,398, Metall 4,0 gegen 4,0.
+- Unreal 5.9: das Prüfprojekt rendert mit Shader-Modell 5, also immer den Nanite-Fallback, und den baut Unreal bei
+  Explicit Tangents ohne Tangenten (keine Normal-Map). Für die Prüfbilder entsteht der Fallback jetzt aus dem vollen
+  Mesh; offen bleibt der echte Import (Roadmap).
 - Kanalprüfung: der gekippte Grünkanal fiel in Unreal nicht auf, weil das Detail der Kiste fast nur waagerecht liegt;
   die Korrelation wird jetzt auch je Achse geprüft.
 
-Grün: `UnrealLive`, `GodotLive`, `JointedLive` (Unreal und Godot), `LodUnreal`, `LodGodot`. In Arbeit: das
-Glanzverhalten in Unreal (sechstes Licht `spec`: Unreal deutlich matter als Blender und Godot) und Nanite.
+Grün: `UnrealLive`, `GodotLive`, `JointedLive` (Unreal und Godot), `LodUnreal`, `LodGodot`, `CrateGodot` und
+`CrateUnreal` (alle 8 Tests, Nanite: `meta pass, material pass, channels pass`; die Fehlerfälle `flip_green` und
+`no_normal` fallen wie gewollt durch).
 
 **Godot-Zeilen 10–13, 16, 21** (Testkiste bzw. KI-Kiste, `vb.engine_verify` mit `forward_plus` und `mobile`):
 
