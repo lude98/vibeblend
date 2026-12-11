@@ -266,7 +266,7 @@ Dateinamen unter Windows unterscheiden keine Groß- und Kleinschreibung. Andere 
 
 ## Gemessene Zeiten
 
-Testkiste, Windows 11, Radeon-GPU (HIP):
+Testkiste, Windows 11, Desktop-GPU:
 
 | Vorgang | Zeit |
 |---------|------|

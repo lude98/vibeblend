@@ -6,7 +6,7 @@ name = "VibeBlend"
 tagline = "Fast, token-efficient AI bridge (MCP) for vibecoding in Blender"
 maintainer = "VibeBlend contributors"
 type = "add-on"
-website = "https://github.com/"
+website = "https://github.com/lude98/vibeblend"
 tags = ["Development", "System", "Scene"]
 
 blender_version_min = "4.2.0"
