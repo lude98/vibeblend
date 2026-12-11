@@ -90,6 +90,15 @@ def overall(states):
     return "fail" if "fail" in states else ("pass" if "pass" in states else ("skipped" if states else "not_run"))
 
 
+def _see_through(mat):
+    """Alpha blend or mask (texset wires the BaseColor's alpha into the BSDF's Alpha): the references render it
+    opaque, so its pixels are left out of the material and channel comparisons."""
+    if getattr(mat, "surface_render_method", "DITHERED") == "BLENDED":
+        return True
+    nt = mat.node_tree
+    return bool(nt) and any(n.type == "BSDF_PRINCIPLED" and n.inputs["Alpha"].is_linked for n in nt.nodes)
+
+
 @step.register
 class EngineVerify(step.Step):
     name = "engine_verify"
@@ -180,7 +189,7 @@ class EngineVerify(step.Step):
 
     def _payload(self, a, engine, info, params, test):
         d = _export(a, engine)
-        meshes, objs, mats, lo, hi = [], set(), {}, None, None
+        meshes, objs, mats, alpha, lo, hi = [], set(), {}, [], None, None
         for m in (d.get("meshes") or {}).values():
             sm = bpy.data.objects.get(m["name"])
             if sm is None or sm.type != "MESH":
@@ -207,13 +216,15 @@ class EngineVerify(step.Step):
                                 raise ValueError(f"texture file missing: {p}")
                         maps[n.label] = path
                 mats[s.material.name] = maps
+                if _see_through(s.material):
+                    alpha.append(s.material.name)
         if lo is None:
             raise ValueError("needs export (no meshes)")
         env = {k: os.environ[k] for k in ENV_KEYS if os.environ.get(k)}
         skeletal_unreal = engine == "unreal" and bool(d.get("skeleton"))
         payload = {"engine": engine, "engine_info": None if test.get("fake") else info, "fake": test.get("fake"),
                    "faults": list(test.get("faults") or []), "export_dir": d["out"], "asset": a.name,
-                   "asset_uid": a.uid, "meshes": meshes, "materials": mats,
+                   "asset_uid": a.uid, "meshes": meshes, "materials": mats, "alpha_mats": sorted(alpha),
                    # ue_verify.py renders static meshes only: a skeletal Unreal run is meta only
                    "views": [] if skeletal_unreal else lightcheck.views(lo.tolist(), hi.tolist()),
                    "res": int(params["render_px"]),

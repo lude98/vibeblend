@@ -937,6 +937,50 @@ CH_MAPS = {"one": None, "basecolor": "BaseColor", "normal": None, "normal_flat":
            "metallic": "ORM", "ao": "ORM"}  # pass -> map it needs (None: always rendered)
 
 
+def _alpha_materials(mats, alpha):
+    """Emission material per slot for the alpha mask: white on see-through or cut-out materials (alpha blend / mask),
+    black elsewhere. The references render every material opaque, so these pixels leave both sides of the
+    comparisons (meta checks the blend modes)."""
+    import bpy
+    out = {}
+    for name in mats:
+        m = bpy.data.materials.new(f"vb_ref_alpha_{name}")
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        o = nt.nodes.new("ShaderNodeOutputMaterial")
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Strength"].default_value = 1.0
+        em.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0) if name in alpha else (0.0, 0.0, 0.0, 1.0)
+        nt.links.new(em.outputs["Emission"], o.inputs["Surface"])
+        out[name] = m
+    return out
+
+
+def _drop_alpha(ref, files, *imgs, lc):
+    """Pixels of alpha materials (the 'alpha' mask, grown by 2 px) set to 0 in every image of every dict given: they
+    leave the comparison on both sides. Returns the number of pixels dropped."""
+    import numpy as np
+    f = (files or {}).get("alpha")
+    if not f:
+        return 0
+    a = np.asarray(lc.read_f32(os.path.join(ref, f)))
+    m = a[..., :3].max(axis=-1) > 0.5
+    for _ in range(2):
+        g = m.copy()
+        g[1:] |= m[:-1]
+        g[:-1] |= m[1:]
+        g[:, 1:] |= m[:, :-1]
+        g[:, :-1] |= m[:, 1:]
+        m = g
+    for d in imgs:
+        for k in d:
+            if np.asarray(d[k]).shape[:2] == m.shape:
+                d[k] = np.array(d[k], copy=True)
+                d[k][m] = 0.0
+    return int(m.sum())
+
+
 def _channel_materials(mats, pas):
     """Emission material per slot for one channel pass (spec 17 'channels', see chancheck): the working maps as the
     engines read them, the world normal as n * 0.5 + 0.5."""
@@ -1023,8 +1067,13 @@ def _references(job, p, lc, ref, free=lambda: True):
         o.matrix_world = Matrix([m["install"][i * 4:i * 4 + 4] for i in range(4)])
         o.hide_render = False
         objs.append(o)
+        for md in o.modifiers:  # a skinned mesh renders bound, as the engines show it without a playing clip (not at
+            if md.type == "ARMATURE" and md.object is not None:   # the clip's first frame, which may be posed)
+                md.object.data.pose_position = "REST"
     slots = [(o, i, s.material.name) for o in objs for i, s in enumerate(o.material_slots) if s.material]
     variants = {v: _ref_materials(p["materials"], v) for v in ("lit", "flat", "albedo")}
+    if p.get("alpha_mats"):
+        variants["alpha"] = _alpha_materials(p["materials"], set(p["alpha_mats"]))
     passes = channel_passes(p["materials"]) if p.get("channels") else []
     variants.update({"ch_" + ps: _channel_materials(p["materials"], ps) for ps in passes})
 
@@ -1075,6 +1124,9 @@ def _references(job, p, lc, ref, free=lambda: True):
         sun.hide_render = True
         use("albedo")
         mine["albedo"] = shot(f"{v['name']}_albedo.f32")
+        if "alpha" in variants:
+            use("alpha")
+            mine["alpha"] = shot(f"{v['name']}_alpha.f32")
         for ps in passes:  # channel passes (emission only: the sun stays off)
             use("ch_" + ps)
             mine["ch_" + ps] = shot(f"{v['name']}_ch_{ps}.f32")
@@ -1242,6 +1294,7 @@ def _channels(p, rep, res, out, ref, ref_files, skip, lc):
                 continue
             e = {ps: lc.read_f32(os.path.join(out, f)) for ps, f in imgs.items() if ps in want}
             b = {ps: lc.read_f32(os.path.join(ref, f)) for ps, f in want.items()}
+            _drop_alpha(ref, ref_files.get(v["name"]), e, b, lc=lc)
             c = cc.compare(e, b, axes)
             states.append(c["result"])
             if c["result"] == "fail":
@@ -1345,15 +1398,17 @@ def _engine_verify(job):
                 continue
             e = {ln: lc.read_f32(os.path.join(out, f)) for ln, f in imgs.items()}
             b = {k: lc.read_f32(os.path.join(ref, f)) for k, f in ref_files[v["name"]].items()
-                 if not k.startswith("ch_") or k in ("ch_roughness", "ch_metallic")}
+                 if k != "alpha" and (not k.startswith("ch_") or k in ("ch_roughness", "ch_metallic"))}
             b.update({k[3:]: b.pop(k) for k in ("ch_roughness", "ch_metallic") if k in b})  # gloss regions
+            dropped = _drop_alpha(ref, ref_files[v["name"]], e, b, lc=lc)
             c = lc.compare(e, b)
             states.append(c["result"])
             if c["result"] == "fail":
                 whys.append(f"{v['name']}: {c['why']}")
             n = c["normal"]
             res["views"].setdefault(rnd, {})[v["name"]] = {
-                "result": c["result"], "normal": {k: n.get(k) for k in ("result", "h", "v", "px", "amp")},
+                "result": c["result"], "alpha_px": dropped,
+                "normal": {k: n.get(k) for k in ("result", "h", "v", "px", "amp")},
                 "ratios": {k: c["ratios"].get(k) for k in ("result", "regions")},
                 "gloss": {k: c["gloss"].get(k) for k in ("result", "regions")}}
         st = "fail" if "fail" in states else ("pass" if "pass" in states else "skipped")

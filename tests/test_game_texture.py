@@ -742,6 +742,22 @@ class Transparency(BlenderCase):
         self.assertEqual(mode, ["blend", 0.5])
         self.assertEqual((links, method), (True, "BLENDED"))
 
+    def test_engine_verify_leaves_alpha_materials_out(self):
+        # the references render every material opaque: a glass lid's pixels leave both sides of the comparisons
+        r = self.val("(v, alpha_px, mats)", TR + (
+            "import json\na, _l = glass_lid({'Body': 'painted_metal', 'Bracket': 'steel', 'Lid': 'glass'})\n"
+            "e_ = vb.export_game('#Crate', engine='godot')\n"
+            "v = vb.engine_verify('#Crate', engine='godot', fake='mirror', budget_s=900)\n"
+            "L_ = G.ledger.current()\nrec_ = L_.step(a.uid, 'engine_verify/godot')\n"
+            "res_ = json.load(open(L_.store.path(rec_['files']['result']), encoding='utf-8'))\n"
+            "alpha_px = sorted({k: vv.get('alpha_px') for rnd in res_['views'].values() for k, vv in rnd.items()}.values())\n"
+            "mats = [m.name for m in bpy.data.materials if m.name.startswith('M_Crate_') "
+            "and G.steps.engine_verify._see_through(m)]\n"))
+        v, alpha_px, mats = r
+        self.assertIn("material pass, channels pass", v)
+        self.assertEqual(mats, ["M_Crate_lid"])
+        self.assertTrue(alpha_px and max(alpha_px) > 0, r)
+
     def test_mixed_modes_in_one_set_stop_texture(self):
         r = self.val("line", TR + "_a, line = glass_lid({'Body': 'painted_metal', 'Lid': 'glass'}, sets=False)\n")
         self.assertIn("mixed alpha modes", r)
