@@ -362,7 +362,7 @@ class CrateGodot(CrateCase):
     ENGINE, VAR, RENDERERS = "godot", "VIBEBLEND_GODOT", ("forward_plus", "mobile")
 
 
-class JointedLive(CrateCase):
+class JointedLive(BlenderCase):
     """The crate with a lid as a jointed prop (SK_Crate, clip Open): the skeleton meta of both engines. Each test needs
     its engine's variable; the class is skipped like the others while the user runs a fullscreen app."""
     ENGINE = "both"   # not an engine name: the tests pick theirs
@@ -437,8 +437,9 @@ class LodLiveCase(BlenderCase):
         job = H.make_job(self.ENGINE, self.export, os.path.join(self.root, "out"))
         rep = (H.run_unreal if self.ENGINE == "unreal" else H.run_godot)(job)
         self.assertIsNone(rep.get("error"), rep.get("error"))
-        self.assertEqual(rep["meta"]["result"], "pass", json.dumps(rep["meta"]["findings"]))
+        self.assertIn(rep["meta"]["result"], ("pass", "warn"), json.dumps(rep["meta"]["findings"]))
         self.assertEqual(len(self.mesh["lods"]), 2)
+        self.findings = rep["meta"]["findings"]
         return rep["meta"]["values"]["SM_Props"]
 
 
@@ -448,6 +449,9 @@ class LodUnreal(LodLiveCase):
     def test_lod_slots_and_screen_sizes(self):
         v = self.run_engine()
         self.assertEqual(v["lod_tris"][1:], [lv["tris"] for lv in self.mesh["lods"]])
+        if "lod_screen" not in v:  # UE 5.9: no Python setter for the screen sizes, a warn names them instead
+            self.assertTrue(any("LOD screen sizes unavailable" in f for f in self.findings), self.findings)
+            return
         self.assertEqual(len(v["lod_screen"]), 3)
         for got, lv in zip(v["lod_screen"][1:], self.mesh["lods"]):
             self.assertAlmostEqual(got, lv["screen"], delta=1e-3)

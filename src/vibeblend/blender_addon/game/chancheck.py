@@ -20,6 +20,8 @@ TOL = {"basecolor": (0.04, 0.12), "roughness": (0.05, 0.15), "metallic": (0.05, 
 NORMAL_DEG = (6.0, 20.0)         # median / 90 % angle between the world normals
 DETAIL_DEG = 3.0                 # pixels the normal map tilts by more than this carry detail
 MIN_CORR, AMP = 0.5, (0.5, 2.0)
+AXIS_SHARE = 0.1                 # an axis with >= 10 % of the detail is judged on its own (a flipped green channel
+                                 # mirrors only the detail along the texture's V; mostly-horizontal detail hides it)
 # world axes of the engines in Blender coordinates: blender = engine[idx] * sign
 AXES = {"unreal": ((0, 1, 2), (1.0, -1.0, 1.0)), "godot": ((0, 2, 1), (1.0, -1.0, 1.0)),
         "blender": ((0, 1, 2), (1.0, 1.0, 1.0))}
@@ -160,6 +162,10 @@ def _normal(eimg, bimg, flat, inner, engine):
             sb, se = float((db * db).sum()), float((de * de).sum())
             corr = float((db * de).sum()) / max(np.sqrt(sb * se), 1e-12)
             amp = float(np.sqrt(se / max(sb, 1e-12)))
+            for k in range(3):  # the worst axis that carries a share of the detail
+                sbk, sek = float((db[:, k] ** 2).sum()), float((de[:, k] ** 2).sum())
+                if sbk >= AXIS_SHARE * sb:
+                    corr = min(corr, float((db[:, k] * de[:, k]).sum()) / max(np.sqrt(sbk * sek), 1e-12))
             r.update(corr=round(corr, 3), amp=round(amp, 3))
             if corr < MIN_CORR:
                 whys.append(f"normal-map detail {'mirrored' if corr < 0 else 'lost'} (corr {corr:.2f}"

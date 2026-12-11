@@ -380,13 +380,13 @@ func _check_clip(sk_name: String, c: String, a: Dictionary, sk: Skeleton3D, have
 	var samples: Dictionary = a["samples"]
 	for key in samples:
 		player.seek(minf(float(key), anim.length - END_GAP), true)
-		sk.force_update_all_bone_transforms()
+		player.advance(0.0)  # apply the seek now, outside the frame loop
 		var bones: Dictionary = samples[key]
 		for n in bones:
 			if not have.has(n):
 				continue
 			var i: int = have[n]
-			var got := sk.get_bone_global_pose(i) * sk.get_bone_global_rest(i).affine_inverse()
+			var got := _global_pose(sk, i) * sk.get_bone_global_rest(i).affine_inverse()
 			var want := xform(bones[n])
 			var deg := rad_to_deg(got.basis.get_rotation_quaternion().angle_to(want.basis.get_rotation_quaternion()))
 			var dist := got.origin.distance_to(want.origin)
@@ -394,6 +394,17 @@ func _check_clip(sk_name: String, c: String, a: Dictionary, sk: Skeleton3D, have
 				_skel_finding(sk_name, "clip %s at %s s: %s off by %.1f deg, %.3f m" % [c, key, n, deg, dist])
 	player.stop()
 	return rec
+
+
+func _global_pose(sk: Skeleton3D, i: int) -> Transform3D:
+	# get_bone_global_pose stays at the rest pose after an animation seek (even after force_update_all_bone_transforms),
+	# so chain the local poses, which the AnimationPlayer sets correctly
+	var t := sk.get_bone_pose(i)
+	var p := sk.get_bone_parent(i)
+	while p >= 0:
+		t = sk.get_bone_pose(p) * t
+		p = sk.get_bone_parent(p)
+	return t
 
 
 func _check_sockets(sk_name: String, skel: Dictionary, root: Node, sk: Skeleton3D, have: Dictionary) -> Array:
@@ -416,8 +427,8 @@ func _check_sockets(sk_name: String, skel: Dictionary, root: Node, sk: Skeleton3
 		var want_bone = socks[sname]["bone"]
 		if want_bone != null and String(att.bone_name) != String(want_bone):
 			_skel_finding(sk_name, "socket %s: on bone %s, expected %s" % [short, att.bone_name, want_bone])
-		var at := (sk.get_bone_global_rest(have[att.bone_name]) * mk.transform).origin
-		var want := xform(socks[sname]["matrix"]).origin
+		var at: Vector3 = (sk.get_bone_global_rest(have[att.bone_name]) * mk.transform).origin
+		var want: Vector3 = xform(socks[sname]["matrix"]).origin
 		if at.distance_to(want) > HEAD_TOL:
 			_skel_finding(sk_name, "socket %s at %s, expected %s" % [short, b(at), b(want)])
 	return out

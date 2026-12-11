@@ -290,7 +290,19 @@ def lightmaps(dest):
 
 
 def _lod_sub():
-    return unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    """The static-mesh editor functions: the subsystem, else (a commandlet in UE 5.9 has no instance of it) its
+    class default object, else the deprecated library."""
+    sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    if sub is None:
+        sub = unreal.StaticMeshEditorSubsystem.get_default_object()
+    return sub if sub is not None else unreal.EditorStaticMeshLibrary
+
+
+def _post_edit(obj):
+    """PostEditChange where this build exposes it to Python (UE 5.9 does not; set_editor_property notifies anyway)."""
+    f = getattr(obj, "post_edit_change", None)
+    if callable(f):
+        f()
 
 
 def nanite_tangents(dest):
@@ -311,7 +323,7 @@ def nanite_tangents(dest):
                 sub.set_nanite_settings(sm, ns, True)
             else:
                 sm.set_editor_property("nanite_settings", ns)
-                sm.post_edit_change()
+                _post_edit(sm)
         except Exception as e:  # reported; meta then fails on what it reads back
             finding(f"{m['name']}: Nanite settings not set ({type(e).__name__}: {e})"[:300])
 
@@ -360,9 +372,17 @@ def import_lods(dest):
                     pf.set_editor_property("default", sz)
                     models[i].set_editor_property("screen_size", pf)
                 sm.set_editor_property("source_models", models)
-        except Exception as e:  # reported; meta then fails on the screen sizes it reads back
-            finding(f"{m['name']}: LOD screen sizes not set ({type(e).__name__}: {e})"[:300])
-        sm.post_edit_change()
+        except Exception as e:  # noqa: BLE001 - reported; meta then fails on the screen sizes it reads back
+            if "Failed to find property" in str(e):  # UE 5.9: neither property is exposed to Python any more
+                NO_SCREEN.add(m["name"])
+                warn(f"{m['name']}: LOD screen sizes unavailable: this build has no setter for them (set them in the "
+                     f"Static Mesh editor: LOD Settings, Auto Compute LOD Distances off, then {sizes[1:]})")
+            else:
+                finding(f"{m['name']}: LOD screen sizes not set ({type(e).__name__}: {e})"[:300])
+        _post_edit(sm)
+
+
+NO_SCREEN = set()   # meshes whose LOD screen sizes this build cannot set (warned once, not compared)
 
 
 def check_lods(sm, name, ex, v):
@@ -377,7 +397,7 @@ def check_lods(sm, name, ex, v):
         if v["lod_tris"][k] != lv["tris"]:
             finding(f"{name}: LOD {k} has {v['lod_tris'][k]} triangles, expected {lv['tris']}")
     sub = _lod_sub()
-    if levels and hasattr(sub, "get_lod_screen_sizes"):
+    if levels and hasattr(sub, "get_lod_screen_sizes") and name not in NO_SCREEN:
         got = [round(float(x), 4) for x in sub.get_lod_screen_sizes(sm)]
         v["lod_screen"] = got
         want = [1.0] + [float(lv["screen"]) for lv in levels]
@@ -521,6 +541,8 @@ def check_mesh(m, dest, mis, world, eas):
     if far_off(got[0], want[0], TOL_CM) or far_off(got[1], want[1], TOL_CM):
         finding(f"{name}: bounds {got}, expected {want} (cm)")
     v["tris"] = sm.get_num_triangles(0)
+    if JOB.get("nanite") and hasattr(sm, "get_num_nanite_triangles"):  # LOD 0 is then Nanite's reduced fallback
+        v["fallback_tris"], v["tris"] = v["tris"], sm.get_num_nanite_triangles()
     if v["tris"] != ex["tris"]:
         finding(f"{name}: {v['tris']} triangles, expected {ex['tris']}")
     v["uvs"] = sm.get_num_tex_coords(0)
@@ -909,8 +931,18 @@ def make_sockets(sm, skel, bones):
             local = apply(inv_rigid(mat4(bones[s["bone"]]["rest"])), local)
         try:
             sock = unreal.new_object(unreal.SkeletalMeshSocket, outer=sm)
-            sock.set_editor_property("socket_name", short)
-            sock.set_editor_property("bone_name", s["bone"] or "")
+            try:
+                sock.set_editor_property("socket_name", short)
+            except Exception as e:  # noqa: BLE001 - UE 5.9: SocketName is read-only to Python, nothing names one
+                if "read-only" not in str(e):
+                    raise
+                warn(f"sockets unavailable: {unreal.SkeletalMeshSocket.__name__}.socket_name is read-only from "
+                     f"Python in this build; {len(skel['sockets'])} socket(s) stay in the manifest, not checked")
+                return found
+            if hasattr(sock, "set_socket_parent"):
+                sock.set_socket_parent(sm, s["bone"] or "")
+            else:
+                sock.set_editor_property("bone_name", s["bone"] or "")
             sock.set_editor_property("relative_location", ue_pt(local))
             sm.add_socket(sock)
             got = sm.find_socket(short)
@@ -1085,7 +1117,7 @@ def main():
     check_textures(tex, JOB["faults"])
     for m in JOB["meshes"]:
         check_mesh(m, dest, mis, world, eas)
-    REPORT["meta"]["result"] = "fail" if REPORT["meta"]["findings"] else "pass"
+    REPORT["meta"]["result"] = meta_result()
     if JOB.get("render") and JOB.get("views"):
         render(dest, world, eas)
         try:

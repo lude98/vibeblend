@@ -503,13 +503,31 @@ def _report(out, run, log):
     return rep
 
 
+MASTER_REV = 2   # revision of the master materials ue_verify.py builds (2: Emissive); raise it when they change
+
+
 def _master(project):
     return os.path.join(os.path.dirname(project), "Content", "VibeBlend", "M_VB_Master.uasset")
 
 
+def _master_current(project):
+    """The project's master material exists and has this revision (vb_master_rev.txt, written after a run with a
+    renderer built or upgraded it). An older master is upgraded on the next run, which needs a renderer to compile it."""
+    rev = _master_rev_file(project)
+    try:
+        with open(rev, encoding="utf-8") as f:
+            return os.path.isfile(_master(project)) and f.read().strip() == str(MASTER_REV)
+    except OSError:
+        return False
+
+
+def _master_rev_file(project):
+    return os.path.join(os.path.dirname(project), "Content", "VibeBlend", "vb_master_rev.txt")
+
+
 def unreal_prepared(ue):
-    """True once the verify project holds the master material: its first run (shaders, minutes) is done."""
-    return os.path.isfile(_master(ensure_unreal_project(ue)))
+    """True once the verify project holds the current master material: its first run (shaders, minutes) is done."""
+    return _master_current(ensure_unreal_project(ue))
 
 
 LOCK_NAME = ".vibeblend.lock"
@@ -631,13 +649,18 @@ def _run_unreal(job_path, job, ue, project, timeout, stop):
     log = os.path.join(out, "unreal.log")
     script = os.path.join(SCRIPTS, "ue_verify.py")
     # compiling a material needs an RHI: renders, imports into a project (their instances) and the first run in a
-    # project (the master material) start with one, a check-only run in a prepared project without
-    rhi = job.get("render") or job.get("save") or not os.path.isfile(_master(project))
+    # project or after a master revision (the master material) start with one, a check-only run in a prepared
+    # project without
+    rhi = job.get("render") or job.get("save") or not _master_current(project)
     # the value of -script= must carry its own quotes: Unreal reads the raw command line
     cmd = (f'"{ue["cmd"]}" "{project}" -run=pythonscript -script="{script}" -unattended -nosplash -nop4 '
            f'-abslog="{log}" ' + ("-AllowCommandletRendering -dx12" if rhi else "-nullrhi"))
     run = run_hidden(cmd, timeout, env={"VB_JOB": job_path}, stop=stop)
-    return _report(out, run, log)
+    rep = _report(out, run, log)
+    if rhi and not rep.get("error") and os.path.isfile(_master(project)):  # the masters are built and saved
+        with open(_master_rev_file(project), "w", encoding="utf-8") as f:
+            f.write(str(MASTER_REV))
+    return rep
 
 
 GLB_IMPORT = """[remap]

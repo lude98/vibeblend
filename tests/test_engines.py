@@ -250,6 +250,9 @@ class Projects(Base):
         master = os.path.join(os.path.dirname(H.ensure_unreal_project(ue)), "Content", "VibeBlend", "M_VB_Master.uasset")
         os.makedirs(os.path.dirname(master))
         open(master, "wb").close()
+        self.assertFalse(H.unreal_prepared(ue))  # a master without its revision note is upgraded first
+        with open(os.path.join(os.path.dirname(master), "vb_master_rev.txt"), "w", encoding="utf-8") as f:
+            f.write(str(H.MASTER_REV))
         self.assertTrue(H.unreal_prepared(ue))
 
     def test_ensure_unreal_project_ini(self):
@@ -290,9 +293,26 @@ class UnrealCmd(Base):
         master = os.path.join(os.path.dirname(proj), "Content", "VibeBlend", "M_VB_Master.uasset")
         os.makedirs(os.path.dirname(master))
         open(master, "wb").close()
+        # a master from before the current revision is upgraded: that compiles, so the run needs an RHI
+        self.assertIn("-AllowCommandletRendering", self.cmd_for()[0])
+        rev = os.path.join(os.path.dirname(master), "vb_master_rev.txt")
+        with open(rev, "w", encoding="utf-8") as f:
+            f.write(str(H.MASTER_REV - 1))
+        self.assertIn("-AllowCommandletRendering", self.cmd_for()[0])
+        with open(rev, "w", encoding="utf-8") as f:
+            f.write(str(H.MASTER_REV))
         self.assertIn("-nullrhi", self.cmd_for()[0])
         self.assertIn("-AllowCommandletRendering", self.cmd_for(save=True)[0])  # an import compiles its instances
         self.assertIn("-AllowCommandletRendering", self.cmd_for(render=True, views=[{}])[0])
+
+    def test_a_run_with_a_renderer_notes_the_master_revision(self):
+        proj = os.path.join(self.tmp, "P", "P.uproject")
+        master = os.path.join(os.path.dirname(proj), "Content", "VibeBlend", "M_VB_Master.uasset")
+        os.makedirs(os.path.dirname(master))
+        open(master, "wb").close()
+        with mock.patch.object(H, "_report", lambda out, run, log: {"meta": {"result": "pass"}}):
+            self.cmd_for()
+        self.assertIn("-nullrhi", self.cmd_for()[0])   # noted: the next check-only run goes without a renderer
 
 
 class ProjectLock(Base):

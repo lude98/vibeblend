@@ -613,6 +613,20 @@ class Worker(BlenderCase):
             "exited = proc.poll() is not None\nWK.IDLE_S = old"))
         self.assertEqual(r, (True, 0), "worker did not exit cleanly after idle time (crash at exit?)")
 
+    def test_sweep_removes_old_unsaved_ledgers_of_dead_sessions(self):
+        r = self.val("(n, os.path.isdir(old), os.path.isdir(fresh), os.path.isdir(own))", G + (
+            "import os, tempfile, time\nbase = os.path.join(tempfile.gettempdir(), 'vibeblend')\n"
+            "own = G.ledger.current().root\nos.makedirs(own, exist_ok=True)\n"
+            "old = os.path.join(base, 'unsaved_4000000001_abcd1234_0')\n"
+            "fresh = os.path.join(base, 'unsaved_4000000002_abcd1234_0')\n"
+            "for d in (old, fresh):\n    os.makedirs(d, exist_ok=True)\n"
+            "t = time.time() - 2 * G.ledger.UNSAVED_KEEP_S\nos.utime(old, (t, t))\nos.utime(own, (t, t))\n"
+            "n = G.ledger.sweep_unsaved()\n"))
+        self.assertEqual(r[1:], (False, True, True))   # old and dead: gone; fresh: kept a day; own session: kept
+        self.assertGreaterEqual(r[0], 1)
+        self.val("0", G + "import shutil, os, tempfile\nshutil.rmtree(os.path.join(tempfile.gettempdir(), 'vibeblend', "
+                 "'unsaved_4000000002_abcd1234_0'), ignore_errors=True)")
+
     def test_sweep_removes_dead_sessions(self):
         r = self.val("(os.path.isdir(dead), os.path.isdir(own))", WK + (
             "import os, tempfile\nown = WK.session_dir()\n"

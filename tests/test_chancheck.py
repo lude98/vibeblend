@@ -103,6 +103,26 @@ class Compare(unittest.TestCase):
         self.assertIn("normal-map detail mirrored", r["why"])
         self.assertIn("green channel flipped?", r["why"])
 
+    def test_flipped_green_shows_with_mostly_horizontal_detail(self):
+        # the crate's groove and logo tilt mostly sideways: the overall correlation stays positive, the
+        # vertical axis alone is mirrored
+        b = blender_passes()
+        yy, xx = np.mgrid[0:N, 0:N].astype(np.float64) / N
+        m = b["one"][..., 0] > 0.5
+        nrm = np.zeros((N, N, 3))
+        nrm[..., 2] = 1.0
+        nrm[..., 0] = np.where(m, np.sin((xx - 0.5) * 26.0) * 0.5, 0.0)
+        nrm[..., 1] = np.where(m, np.sin((yy - 0.5) * 26.0) * 0.2, 0.0)
+        b["normal"] = np.where(m[..., None], enc(nrm), 0.0)
+        e = engine_from(b)
+        n = b["normal"] * 2.0 - 1.0
+        n[..., 1] *= -1.0
+        e["normal"] = np.where(b["one"] > 0.5, n * 0.5 + 0.5, 0.0)
+        r = C.compare(e, b, "blender")
+        self.assertEqual(r["result"], "fail")
+        self.assertIn("green channel flipped?", r["why"])
+        self.assertEqual(C.compare(engine_from(b), b, "blender")["result"], "pass")
+
     def test_lost_normal_map(self):
         e = engine_from(self.b)
         e["normal"] = self.b["normal_flat"].copy()

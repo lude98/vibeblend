@@ -12,15 +12,46 @@ import uuid
 
 import bpy
 
-from .. import guard
+from .. import guard, pids
 from .store import Store
 
 SCHEMA = 1
+UNSAVED_KEEP_S = 86400.0  # a dead session's unsaved ledger stays a day (recovery, a look inside), then it is swept
 
 
 def blender_version():
     return "%d.%d.%d" % tuple(bpy.app.version[:3])
-_STATE = {"ledger": None, "session": 0, "token": uuid.uuid4().hex[:8]}
+_STATE = {"ledger": None, "session": 0, "token": uuid.uuid4().hex[:8], "swept": False}
+
+
+def sweep_unsaved(now=None):
+    """Delete unsaved ledgers of processes that no longer run, older than UNSAVED_KEEP_S: their file was never
+    saved, so nothing can reach them again (test runs and closed sessions otherwise pile them up in temp)."""
+    base = os.path.join(tempfile.gettempdir(), "vibeblend")
+    now = time.time() if now is None else now
+    n = 0
+    try:
+        names = os.listdir(base)
+    except OSError:
+        return 0
+    for name in names:
+        parts = name.split("_")
+        if parts[0] != "unsaved" or len(parts) < 3:
+            continue
+        try:
+            pid = int(parts[1])
+        except ValueError:
+            continue
+        p = os.path.join(base, name)
+        try:
+            old = now - os.path.getmtime(p) > UNSAVED_KEEP_S
+        except OSError:
+            continue
+        if old and pid != os.getpid() and not pids.alive(pid):
+            with guard.trusted():
+                shutil.rmtree(p, ignore_errors=True)
+            n += 1
+    return n
 
 
 def _root_for(filepath):
@@ -89,6 +120,9 @@ def current():
     root = _root_for(bpy.data.filepath)
     led = _STATE["ledger"]
     if led is None or os.path.normcase(led.root) != os.path.normcase(root):
+        if not _STATE["swept"]:  # once per process
+            _STATE["swept"] = True
+            sweep_unsaved()
         led = _STATE["ledger"] = Ledger(root)
     return led
 
