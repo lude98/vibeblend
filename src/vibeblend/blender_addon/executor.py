@@ -323,6 +323,7 @@ def run(code, want_diff=True, max_out=3000, use_lint=True, undo=True):
     finally:
         if _ro_touch in bpy.app.handlers.depsgraph_update_post:      # whatever went wrong inside, never leave it
             bpy.app.handlers.depsgraph_update_post.remove(_ro_touch)
+        _GUI["active"] = False
         note = execlog.write("exec", code, ok, (time.perf_counter() - t0) * 1000, guard.tier(), refused)
     return (text + "\n" + note if note else text), ok
 
@@ -366,6 +367,12 @@ def _run(code, want_diff, max_out, use_lint, undo, refused):
             pass
         props0 = _props_fingerprint()
         _RO["touched"] = False
+        if _ro_touch not in bpy.app.handlers.depsgraph_update_post:
+            bpy.app.handlers.depsgraph_update_post.append(_ro_touch)
+    gui_undo = undo and not readonly and compat.has_window() and before is not None
+    if gui_undo:  # only a call that changed something gets its own undo step (reads must not fill Blender's history)
+        _base_now(before)
+        _GUI["active"] = True
         if _ro_touch not in bpy.app.handlers.depsgraph_update_post:
             bpy.app.handlers.depsgraph_update_post.append(_ro_touch)
     out = io.StringIO()
@@ -469,7 +476,9 @@ def _run(code, want_diff, max_out, use_lint, undo, refused):
     if readonly and ro_first:
         parts.append(_undo_readonly(ro_first, before, can_undo, rec.ops if rec is not None else 0))
     elif undo and compat.has_window() and not readonly:
-        push_undo("VibeBlend exec")
+        if not gui_undo or _changed_since_base():
+            push_undo("VibeBlend exec")
+    _GUI["active"] = False
     if undo_note:
         parts.append(undo_note)
     dt = time.perf_counter() - t0
@@ -480,6 +489,36 @@ def _run(code, want_diff, max_out, use_lint, undo, refused):
 
 
 _RO = {"touched": False}      # a depsgraph update happened during this read-tier call (headless and window alike)
+_GUI = {"active": False, "snap": None, "props": None}   # window: the state at the last undo point of this call
+
+
+def _base_now(snap=None):
+    """Window: the current state becomes the baseline the end of the call is compared with."""
+    try:
+        bpy.context.view_layer.update()         # flush pending updates first: they belong to what came before
+    except Exception:
+        pass
+    _GUI["snap"] = sceneinfo.snapshot() if snap is None else snap
+    _GUI["props"] = _props_fingerprint()
+    _RO["touched"] = False
+
+
+def _changed_since_base():
+    """Window: did the call change anything since the baseline (scene diff, custom properties, any depsgraph
+    update)? On doubt: yes, so the change gets its own undo step."""
+    try:
+        if sceneinfo.diff(_GUI["snap"], sceneinfo.snapshot()) or _props_fingerprint() != _GUI["props"]:
+            return True
+    except Exception:
+        return True
+    return bool(_RO["touched"])
+
+
+def step_undo_point(msg):
+    """An undo point set by a step inside a call: the call's own undo step then covers only what comes after it."""
+    push_undo(msg)
+    if _GUI["active"]:
+        _base_now()
 
 
 @bpy.app.handlers.persistent

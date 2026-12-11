@@ -24,7 +24,6 @@ These runs need a desktop with a GPU, Unreal 5.9 or Godot 4.7, or a person at th
 | Jointed props | Skeleton, clips, sockets and poses in Unreal and Godot, and a clip that does not start at the rest pose (runs 14–16) |
 | AI intake | Calibration on real generator output, and timings of 2048/4096 px bakes on the GPU with up to 1M triangles (runs 18–21) |
 | GPU | Game-asset benchmarks (run 5) |
-| Window | One Ctrl+Z per bridge call before the steps (the "VibeBlend exec" undo point); worth folding into the last step |
 | macOS | First run on a real Mac |
 
 ## Planned features

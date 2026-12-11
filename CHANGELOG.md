@@ -15,6 +15,9 @@ geprüften Export für Unreal und Godot (`vb.finalize`).
   Nanite die Nanite-Dreiecke und meldet nicht setzbare LOD-Bildschirmgrößen und Socket-Namen als `warn`; die
   Kanalprüfung erkennt einen gekippten Grünkanal auch bei waagerechtem Detail; `photo_compare` meldet `detail` erst
   über dem Rauschen einer glatten Fläche; ungespeicherte Ledger toter Sitzungen werden nach einem Tag aufgeräumt.
+- **Undo im Fenster:** ein Bridge-Aufruf bekommt nur noch dann den Undo-Punkt „VibeBlend exec“, wenn er nach seinem
+  letzten Schritt etwas geändert hat. Abfragen wie `vb.status` füllen Blenders Undo-Verlauf nicht mehr, und das erste
+  Strg+Z nach `vb.finalize` nimmt den letzten Schritt zurück.
 - **Aus der Recherche übernommen** (Quellen und Lizenzen: `docs/uebernahmen.md`;
   fremder Code wurde nur gelesen, übernommen sind Ideen):
   - `view='sheet'`: Review-Blatt mit 4 × 2 Kacheln, oben Material, unten Clay, Spalten 3/4 vorn, 3/4 hinten, vorn,

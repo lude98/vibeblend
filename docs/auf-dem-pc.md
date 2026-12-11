@@ -50,8 +50,7 @@ Danach liefen alle zuvor roten Klassen grün durch. Offen bleiben die Läufe 4�
 
 Windows 11, Blender 5.2.2 mit Desktop-GPU (Cycles auf der GPU), Unreal 5.9, Godot 4.7.2. Die Fenster-Läufe öffneten
 Blender mit einem eigenen Profil (die Einstellungen des Rechners blieben unberührt) und steuerten es über die Bridge,
-ohne Maus und Tastatur; Strg+Z ist dabei der Bridge-Befehl `undo` (`bpy.ops.ed.undo` im Fenster). Prüfende Aufrufe
-dazwischen liefen mit `undo=False`, sonst nimmt das nächste Strg+Z nur sie zurück.
+ohne Maus und Tastatur; Strg+Z ist dabei der Bridge-Befehl `undo` (`bpy.ops.ed.undo` im Fenster).
 
 **4, 14, 15 – Engine-Läufe.** Die ersten echten Läufe fanden sieben Fehler, alle behoben:
 
@@ -72,11 +71,14 @@ Grün: `UnrealLive`, `GodotLive`, `JointedLive` (Unreal und Godot), `LodUnreal`,
 Glanzverhalten in Unreal (sechstes Licht `spec`: Unreal deutlich matter als Blender und Godot) und Nanite.
 
 **6 – Undo im Fenster: bestanden.** Jeder Schritt, der etwas tat, ist ein eigener Undo-Schritt; Schritte mit
-`: unchanged` legen keinen an. Nach `vb.finalize` (lief: plan, pivot, unwrap, export, qa) nahm Strg+Z der Reihe nach
-den Aufruf, qa, export und unwrap zurück; ab unwrap meldet `vb.status` `unwrap stale (the file holds another run: undo
-or an older save)` und alles danach `stale`. Exportierte Dateien liegen außerhalb von Undo und bleiben `done`.
-Schritte ohne sichtbare Änderung (plan, pivot, qa) brauchen trotzdem ein Strg+Z, und das erste Strg+Z nach einem
-Bridge-Aufruf nimmt den Aufruf als Ganzes zurück (Undo-Punkt „VibeBlend exec“), meist ohne sichtbare Änderung.
+`: unchanged` legen keinen an. Nach `vb.finalize` (lief: plan, pivot, unwrap, export, qa) nimmt Strg+Z der Reihe nach
+qa, export und unwrap zurück; ab unwrap meldet `vb.status` `unwrap stale (the file holds another run: undo or an
+older save)` und alles danach `stale`. Exportierte Dateien liegen außerhalb von Undo und bleiben `done`. Schritte ohne
+sichtbare Änderung (plan, pivot, qa) brauchen trotzdem ein Strg+Z.
+Befund aus dem ersten Durchgang, behoben: jeder Bridge-Aufruf legte im Fenster den Undo-Punkt „VibeBlend exec“ an,
+auch reine Abfragen wie `vb.status`. Das erste Strg+Z traf dann nur die letzte Abfrage, und viele Abfragen schoben
+echte Schritte aus Blenders Undo-Verlauf (32 Schritte). Jetzt bekommt ein Aufruf nur dann einen eigenen Undo-Schritt,
+wenn er nach seinem letzten Schritt noch etwas geändert hat (Szenen-Diff, Custom Properties, Depsgraph-Update).
 
 **7 – GPU-Ansichten: bestanden.** Blatt oben rot, unten grau; id-Ansicht einfarbig mit `Box #e63939 @(50%,50%)`;
 `photo_compare` gegen sich selbst: IoU 0,99, Bänder 0,97–0,99, `lum`, `sat`, `spread` 1,00. Einziger Hinweis war
@@ -88,9 +90,9 @@ kommen jetzt erst ab einem Wert von 0,005 auf einer der beiden Seiten.
 scene)` abgelehnt. Files mit erlaubtem Ordner: Speichern im Ordner geht, außerhalb `refused: write … (tier files)`.
 Der Temp-Ordner gilt immer als erlaubt (Ledger, Caches): ein Test dieser Zeile braucht ein Ziel außerhalb davon.
 
-**17 – Undo nach `vb.rig(force=…)`: bestanden.** Zwei Strg+Z (der Aufruf, dann „VibeBlend rig“): `SKEL_Crate` steht
-wie vorher da, ohne `Armature`; die Sicherung `~vbhist~…~SKEL_Crate`, die der Schritt anlegt, verschwindet mit.
-`vb.status` meldet danach `rig stale`.
+**17 – Undo nach `vb.rig(force=…)`: bestanden.** Ein Strg+Z („VibeBlend rig“), auch mit Status-Abfragen dazwischen:
+`SKEL_Crate` steht wie vorher da, ohne `Armature`; die Sicherung `~vbhist~…~SKEL_Crate`, die der Schritt anlegt,
+verschwindet mit. `vb.status` meldet danach `rig stale` und für skin und animation `rig not done`.
 
 ## Was die Läufe zeigen sollen
 

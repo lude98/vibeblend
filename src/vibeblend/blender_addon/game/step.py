@@ -655,7 +655,7 @@ def undo_point(name):
     """GUI only (headless keeps its own checkpoints per call): Ctrl+Z goes back one VibeBlend step."""
     from .. import compat, executor
     if compat.has_window():
-        executor.push_undo(f"VibeBlend {name}")
+        executor.step_undo_point(f"VibeBlend {name}")
 
 
 def unknown_params(st, call):

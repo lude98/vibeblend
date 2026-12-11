@@ -122,6 +122,24 @@ class Steps(BlenderCase):
             "finally:\n    c_.has_window, e_.push_undo = hw_, pu_\n"))
         self.assertEqual(r, ["VibeBlend _test", "VibeBlend _test2"])
 
+    def test_gui_undo_only_for_calls_that_change_something(self):
+        # with a window a call gets the undo step "VibeBlend exec" only if it changed something after its last step:
+        # reads (vb.status, prints) must not fill Blender's undo history (32 steps by default)
+        r = self.val("pushed", STEP + (
+            "c_ = sys.modules[P.__name__ + '.compat']\ne_ = sys.modules[P.__name__ + '.executor']\n"
+            "hw_, pu_ = c_.has_window, e_.push_undo\npushed = []\n"
+            "c_.has_window = lambda: True\ne_.push_undo = lambda m: pushed.append(m) or True\n"
+            "try:\n"
+            "    e_.run('x_ = 1 + 1')\n"
+            "    e_.run(\"print(vb.status('#Crate'))\")\n"
+            "    e_.run(\"vb.mesh('cube', 'UndoBox', loc=(5, 0, 0))\")\n"
+            "    e_.run(\"bpy.data.objects['UndoBox']['vb_k'] = 1\")\n"
+            "    e_.run(\"G.step.run('_test', '#Crate')\")\n"
+            "    e_.run(\"G.step.run('_test2', '#Crate'); bpy.data.objects['UndoBox'].location.x = 6\")\n"
+            "finally:\n    c_.has_window, e_.push_undo = hw_, pu_\n"))
+        self.assertEqual(r, ["VibeBlend exec", "VibeBlend exec", "VibeBlend _test", "VibeBlend _test2",
+                             "VibeBlend exec"])
+
     def test_status_line_per_step(self):
         t = self.val("vb.status('#Crate')", STEP + "run()\nG.step.run('_test2', '#Crate')")
         lines = t.splitlines()
