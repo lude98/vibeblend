@@ -484,9 +484,10 @@ def _texture(job):
             P, N, label = P_all[idx], N_all[idx], label_all[idx]
             mat, fall = mat_all[idx], fall_all[idx]
             if "uv_noise" in p.get("faults", ()) and len(P):  # test fault: patterns in UV space (break at seams)
-                # four times the set's size: steel's colour patches (~0.5 m) would otherwise run on between seam
-                # partners that the layout puts 0.4-0.7 apart in UV (Windows' unwrap), and the break would hang on it
-                size = 4.0 * float(np.ptp(P.reshape(-1, 3), axis=0).max())
+                # twice the set's size: coarse enough that the pattern still runs on within one side of a seam
+                # over the check's distance (Blender 5.2: within 0.74-0.88, across 0.04-0.06); at four times it was
+                # so fine that the body's sides lost it too (within 0.30) and its break went unseen
+                size = 2.0 * float(np.ptp(P.reshape(-1, 3), axis=0).max())
                 P = np.concatenate([uvk * size, np.zeros(uvk.shape[:2] + (1,))], -1)
             maps = {}
             for m, path in s["maps"].items():
