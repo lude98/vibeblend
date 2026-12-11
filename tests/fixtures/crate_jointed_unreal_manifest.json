@@ -1,0 +1,352 @@
+{
+ "exports": {
+  "unreal/6cb6e1f0e1dc": {
+   "animations": {
+    "Open": {
+     "file": "AS_Crate_Open.fbx",
+     "fps": 24.0,
+     "frames": [
+      1,
+      30
+     ],
+     "length": 1.2083,
+     "loop": false,
+     "name": "Crate_Open",
+     "samples": {
+      "0.0000": {
+       "lid": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "root": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "0.5833": {
+       "lid": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.72603,
+        0.68767,
+        -0.08972,
+        0.0,
+        -0.68767,
+        0.72603,
+        0.27479,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "root": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "1.2083": {
+       "lid": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4e-05,
+        1.0,
+        0.04999,
+        0.0,
+        -1.0,
+        4e-05,
+        0.54999,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "root": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     }
+    }
+   },
+   "asset": "Crate",
+   "asset_uid": "6cb6e1f0e1dc",
+   "checks": {
+    "channels": "not_run",
+    "material": "not_run",
+    "meta": "not_run",
+    "reimport": "pass",
+    "skeleton": "pass"
+   },
+   "compress": {
+    "BaseColor": "normal",
+    "Emissive": "normal",
+    "Height": "normal",
+    "Normal": "normal",
+    "ORM": "normal"
+   },
+   "created": "",
+   "engine": "unreal",
+   "export": {
+    "digest": "9de9f17250b7eda4981e9f24247baa3d",
+    "files": {
+     "AS_Crate_Open.fbx": "d8b1a0b4f4b680fdf71b887d6edd7e3a",
+     "SK_Crate.fbx": "7d52dbb66cb4c78f02594c1509f7ebed",
+     "T_Crate_BaseColor.png": "1aef2e958481be0bc9418b93f71d5894",
+     "T_Crate_Normal.png": "03c22354d3e7251a799a8f75212c976e",
+     "T_Crate_Normal_DX.png": "8f58cd62181f059669ffdd764dc7fad0",
+     "T_Crate_ORM.png": "a2e2f5e64c3a0fbf645d9db824848900"
+    }
+   },
+   "meshes": {
+    "96e504463c0c": {
+     "checks": {
+      "acmr": [
+       1.957,
+       1.957
+      ],
+      "meshopt": "skipped: vertex groups",
+      "normal_deg": 0.0,
+      "reimport": "pass",
+      "sign_errors": 0,
+      "tangent_deg": 0.0,
+      "unmatched": 0
+     },
+     "collision": [],
+     "expect": {
+      "bbox": [
+       [
+        -0.5,
+        -0.34,
+        -0.25
+       ],
+       [
+        0.5,
+        0.3,
+        0.31
+       ]
+      ],
+      "collision": {},
+      "lods": [],
+      "slots": [
+       "M_Crate_main"
+      ],
+      "sockets": {},
+      "tris": 484,
+      "uvs": 1
+     },
+     "files": {
+      "SK_Crate.fbx": "7d52dbb66cb4c78f02594c1509f7ebed"
+     },
+     "group": "body",
+     "install": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lods": [],
+     "materials": [
+      "M_Crate_main"
+     ],
+     "name": "SK_Crate",
+     "pivot": "origin",
+     "sockets": []
+    }
+   },
+   "platform": "pc_high",
+   "skeleton": {
+    "bones": {
+     "lid": {
+      "group": "lid",
+      "parent": "root",
+      "rest": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.3,
+       0.0,
+       0.0,
+       1.0,
+       0.25,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "root": {
+      "group": "body",
+      "parent": null,
+      "rest": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    },
+    "joints": {
+     "lid": {
+      "axis": "x",
+      "limits": [
+       -110.0,
+       0.0
+      ]
+     }
+    },
+    "mesh": "SK_Crate",
+    "root": "root",
+    "sockets": {
+     "SOCKET_Handle": {
+      "bone": "root",
+      "matrix": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       -0.36,
+       0.0,
+       0.0,
+       1.0,
+       0.1,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "SOCKET_Hinge": {
+      "bone": "lid",
+      "matrix": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.3,
+       0.0,
+       0.0,
+       1.0,
+       0.25,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "source": "",
+   "texture_scales": {
+    "main": {
+     "alpha": [
+      "opaque",
+      0.5
+     ]
+    }
+   },
+   "textures": {
+    "T_Crate_BaseColor.png": "1aef2e958481be0bc9418b93f71d5894",
+    "T_Crate_Normal.png": "03c22354d3e7251a799a8f75212c976e",
+    "T_Crate_Normal_DX.png": "8f58cd62181f059669ffdd764dc7fad0",
+    "T_Crate_ORM.png": "a2e2f5e64c3a0fbf645d9db824848900"
+   }
+  }
+ },
+ "schema": 2
+}

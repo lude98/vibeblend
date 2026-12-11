@@ -1,0 +1,357 @@
+{
+ "exports": {
+  "godot/837ffa71dfb0": {
+   "animations": {
+    "Open": {
+     "file": null,
+     "fps": 24.0,
+     "frames": [
+      1,
+      30
+     ],
+     "length": 1.2083,
+     "loop": false,
+     "name": "Crate_Open",
+     "samples": {
+      "0.0000": {
+       "lid": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "root": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "0.5833": {
+       "lid": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.72603,
+        0.68767,
+        -0.08972,
+        0.0,
+        -0.68767,
+        0.72603,
+        0.27479,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "root": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "1.2083": {
+       "lid": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4e-05,
+        1.0,
+        0.04999,
+        0.0,
+        -1.0,
+        4e-05,
+        0.54999,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "root": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     }
+    }
+   },
+   "asset": "Crate",
+   "asset_uid": "837ffa71dfb0",
+   "checks": {
+    "channels": "not_run",
+    "material": "not_run",
+    "meta": "not_run",
+    "reimport": "pass",
+    "skeleton": "pass"
+   },
+   "compress": {
+    "BaseColor": "normal",
+    "Emissive": "normal",
+    "Height": "normal",
+    "Normal": "normal",
+    "ORM": "normal"
+   },
+   "created": "",
+   "engine": "godot",
+   "export": {
+    "digest": "dd50d07633021c4d043a2f5711c9db88",
+    "files": {
+     "Crate.glb": "adc005cddd0d36ac7b140f7fab1bfed7"
+    }
+   },
+   "meshes": {
+    "adfbe0758c00": {
+     "checks": {
+      "acmr": [
+       1.957,
+       1.957,
+       2.368
+      ],
+      "meshopt": "skipped: vertex groups",
+      "normal_deg": 0.0043,
+      "reimport": "pass",
+      "sign_errors": 0,
+      "tangent_deg": 0.0043,
+      "unmatched": 0
+     },
+     "collision": [],
+     "expect": {
+      "bbox": [
+       [
+        -0.5,
+        -0.34,
+        -0.25
+       ],
+       [
+        0.5,
+        0.3,
+        0.31
+       ]
+      ],
+      "collision": {},
+      "lods": [],
+      "slots": [
+       "M_Crate_main"
+      ],
+      "sockets": {
+       "SOCKET_Handle": [
+        0.0,
+        -0.36,
+        0.1
+       ],
+       "SOCKET_Hinge": [
+        0.0,
+        0.3,
+        0.25
+       ]
+      },
+      "tris": 484,
+      "uvs": 1
+     },
+     "files": {
+      "Crate.glb": "adc005cddd0d36ac7b140f7fab1bfed7"
+     },
+     "group": "body",
+     "install": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lods": [],
+     "materials": [
+      "M_Crate_main"
+     ],
+     "name": "SK_Crate",
+     "pivot": "origin",
+     "sockets": [
+      "SOCKET_Handle",
+      "SOCKET_Hinge"
+     ]
+    }
+   },
+   "platform": "pc_high",
+   "skeleton": {
+    "bones": {
+     "lid": {
+      "group": "lid",
+      "parent": "root",
+      "rest": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.3,
+       0.0,
+       0.0,
+       1.0,
+       0.25,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "root": {
+      "group": "body",
+      "parent": null,
+      "rest": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    },
+    "joints": {
+     "lid": {
+      "axis": "x",
+      "limits": [
+       -110.0,
+       0.0
+      ]
+     }
+    },
+    "mesh": "SK_Crate",
+    "root": "root",
+    "sockets": {
+     "SOCKET_Handle": {
+      "bone": "root",
+      "matrix": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       -0.36,
+       0.0,
+       0.0,
+       1.0,
+       0.1,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "SOCKET_Hinge": {
+      "bone": "lid",
+      "matrix": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.3,
+       0.0,
+       0.0,
+       1.0,
+       0.25,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "source": "",
+   "texture_scales": {
+    "main": {
+     "alpha": [
+      "opaque",
+      0.5
+     ]
+    }
+   },
+   "textures": {}
+  }
+ },
+ "schema": 2
+}

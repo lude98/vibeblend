@@ -1,0 +1,226 @@
+{
+ "schema": 2,
+ "exports": {
+  "godot/aeabc33310a1": {
+   "asset": "Crate",
+   "asset_uid": "aeabc33310a1",
+   "engine": "godot",
+   "source": "",
+   "created": "2026-12-09T06:52:50",
+   "meshes": {
+    "7ab4d78a1618": {
+     "name": "SM_Crate_Body",
+     "files": {
+      "Crate.glb": "980516fa830f8df15c9c66e55fc7b30b"
+     },
+     "pivot": "origin",
+     "install": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "group": "body",
+     "materials": [
+      "M_Crate_main"
+     ],
+     "collision": [
+      "UCX_SM_Crate_Body_00"
+     ],
+     "sockets": [
+      "SOCKET_Handle"
+     ],
+     "checks": {
+      "normal_deg": 0.0045,
+      "tangent_deg": 0.0041,
+      "sign_errors": 0,
+      "unmatched": 0,
+      "reimport": "pass"
+     },
+     "expect": {
+      "bbox": [
+       [
+        -0.5,
+        -0.34,
+        -0.25
+       ],
+       [
+        0.5,
+        0.3,
+        0.25
+       ]
+      ],
+      "tris": 216,
+      "uvs": 1,
+      "slots": [
+       "M_Crate_main"
+      ],
+      "sockets": {
+       "SOCKET_Handle": [
+        0.0,
+        -0.36,
+        0.1
+       ]
+      },
+      "collision": {
+       "UCX_SM_Crate_Body_00": {
+        "bbox": [
+         [
+          -0.5,
+          -0.34,
+          -0.25
+         ],
+         [
+          0.5,
+          0.3,
+          0.25
+         ]
+        ],
+        "center": [
+         0.0,
+         -0.02,
+         0.0
+        ],
+        "rays": {
+         "+x": 0.5,
+         "-x": -0.5,
+         "+y": 0.3,
+         "-y": -0.34,
+         "+z": 0.25,
+         "-z": -0.25
+        }
+       }
+      },
+      "lods": []
+     },
+     "lods": []
+    },
+    "0072d103b60b": {
+     "name": "SM_Crate_Lid",
+     "files": {
+      "Crate.glb": "980516fa830f8df15c9c66e55fc7b30b"
+     },
+     "pivot": "Hinge",
+     "install": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.3,
+      0.0,
+      0.0,
+      1.0,
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "group": "lid",
+     "materials": [
+      "M_Crate_main"
+     ],
+     "collision": [
+      "UCX_SM_Crate_Lid_00"
+     ],
+     "sockets": [
+      "SOCKET_Hinge"
+     ],
+     "checks": {
+      "normal_deg": 0.0043,
+      "tangent_deg": 0.004,
+      "sign_errors": 0,
+      "unmatched": 0,
+      "reimport": "pass"
+     },
+     "expect": {
+      "bbox": [
+       [
+        -0.5,
+        -0.6,
+        -0.0
+       ],
+       [
+        0.5,
+        0.0,
+        0.06
+       ]
+      ],
+      "tris": 108,
+      "uvs": 1,
+      "slots": [
+       "M_Crate_main"
+      ],
+      "sockets": {
+       "SOCKET_Hinge": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "collision": {
+       "UCX_SM_Crate_Lid_00": {
+        "bbox": [
+         [
+          -0.5,
+          -0.6,
+          -0.0
+         ],
+         [
+          0.5,
+          0.0,
+          0.06
+         ]
+        ],
+        "center": [
+         0.0,
+         -0.3,
+         0.03
+        ],
+        "rays": {
+         "+x": 0.5,
+         "-x": -0.5,
+         "+y": 0.0,
+         "-y": -0.6,
+         "+z": 0.06,
+         "-z": 0.0
+        }
+       }
+      },
+      "lods": []
+     },
+     "lods": []
+    }
+   },
+   "textures": {},
+   "texture_scales": {},
+   "export": {
+    "files": {
+     "Crate.glb": "980516fa830f8df15c9c66e55fc7b30b"
+    },
+    "digest": "0acfa99f680315dc9821f5374e5ef764"
+   },
+   "checks": {
+    "reimport": "pass",
+    "meta": "not_run",
+    "material": "not_run",
+    "channels": "not_run"
+   }
+  }
+ }
+}

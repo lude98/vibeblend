@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.egg-info/
+.venv/
+*.blend1
+.superpowers/
+tests/.guard_tmp/
+tests/.guard_bl_tmp/
+.test_times.json

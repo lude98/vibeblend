@@ -1,0 +1,9 @@
+*.py text eol=lf
+*.gd text eol=lf
+*.toml text eol=lf
+# shell scripts keep LF on every checkout (Git for Windows checks text out with CRLF by default, and a CRLF script
+# fails in Git Bash: "/bin/sh^M: bad interpreter", "$'\r': command not found"); batch files get CRLF
+skills/blender/scripts/vb text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

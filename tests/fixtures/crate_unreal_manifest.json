@@ -1,0 +1,235 @@
+{
+ "schema": 2,
+ "exports": {
+  "unreal/d87266c3c201": {
+   "asset": "Crate",
+   "asset_uid": "d87266c3c201",
+   "engine": "unreal",
+   "source": "",
+   "created": "2026-12-07T12:06:54",
+   "meshes": {
+    "1ed760dccc55": {
+     "name": "SM_Crate_Body",
+     "files": {
+      "SM_Crate_Body.fbx": "7517aeb01eb9e986b942be5a2f6099b0"
+     },
+     "pivot": "origin",
+     "install": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "group": "body",
+     "materials": [
+      "M_Crate_main"
+     ],
+     "collision": [
+      "UCX_SM_Crate_Body_00"
+     ],
+     "sockets": [
+      "SOCKET_Handle"
+     ],
+     "checks": {
+      "normal_deg": 0.0,
+      "tangent_deg": 0.0,
+      "sign_errors": 0,
+      "unmatched": 0,
+      "reimport": "pass"
+     },
+     "expect": {
+      "bbox": [
+       [
+        -0.5,
+        -0.34,
+        -0.25
+       ],
+       [
+        0.5,
+        0.3,
+        0.25
+       ]
+      ],
+      "tris": 216,
+      "uvs": 1,
+      "slots": [
+       "M_Crate_main"
+      ],
+      "sockets": {
+       "SOCKET_Handle": [
+        0.0,
+        -0.36,
+        0.1
+       ]
+      },
+      "collision": {
+       "UCX_SM_Crate_Body_00": {
+        "bbox": [
+         [
+          -0.5,
+          -0.34,
+          -0.25
+         ],
+         [
+          0.5,
+          0.3,
+          0.25
+         ]
+        ],
+        "center": [
+         0.0,
+         -0.02,
+         0.0
+        ],
+        "rays": {
+         "+x": 0.5,
+         "-x": -0.5,
+         "+y": 0.3,
+         "-y": -0.34,
+         "+z": 0.25,
+         "-z": -0.25
+        }
+       }
+      },
+      "lods": []
+     },
+     "lods": []
+    },
+    "6462413c2e03": {
+     "name": "SM_Crate_Lid",
+     "files": {
+      "SM_Crate_Lid.fbx": "5fb862168c47ea544002b4368cdfdba1"
+     },
+     "pivot": "Hinge",
+     "install": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.3,
+      0.0,
+      0.0,
+      1.0,
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "group": "lid",
+     "materials": [
+      "M_Crate_main"
+     ],
+     "collision": [
+      "UCX_SM_Crate_Lid_00"
+     ],
+     "sockets": [
+      "SOCKET_Hinge"
+     ],
+     "checks": {
+      "normal_deg": 0.0,
+      "tangent_deg": 0.0,
+      "sign_errors": 0,
+      "unmatched": 0,
+      "reimport": "pass"
+     },
+     "expect": {
+      "bbox": [
+       [
+        -0.5,
+        -0.6,
+        -0.0
+       ],
+       [
+        0.5,
+        0.0,
+        0.06
+       ]
+      ],
+      "tris": 108,
+      "uvs": 1,
+      "slots": [
+       "M_Crate_main"
+      ],
+      "sockets": {
+       "SOCKET_Hinge": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "collision": {
+       "UCX_SM_Crate_Lid_00": {
+        "bbox": [
+         [
+          -0.5,
+          -0.6,
+          -0.0
+         ],
+         [
+          0.5,
+          0.0,
+          0.06
+         ]
+        ],
+        "center": [
+         0.0,
+         -0.3,
+         0.03
+        ],
+        "rays": {
+         "+x": 0.5,
+         "-x": -0.5,
+         "+y": 0.0,
+         "-y": -0.6,
+         "+z": 0.06,
+         "-z": 0.0
+        }
+       }
+      },
+      "lods": []
+     },
+     "lods": []
+    }
+   },
+   "textures": {
+    "T_Crate_BaseColor.png": "1aef2e958481be0bc9418b93f71d5894",
+    "T_Crate_ORM.png": "a0944f45cd0015e5fa32fd64542176ab",
+    "T_Crate_Normal.png": "03c22354d3e7251a799a8f75212c976e",
+    "T_Crate_Normal_DX.png": "8f58cd62181f059669ffdd764dc7fad0"
+   },
+   "export": {
+    "files": {
+     "SM_Crate_Body.fbx": "7517aeb01eb9e986b942be5a2f6099b0",
+     "SM_Crate_Lid.fbx": "5fb862168c47ea544002b4368cdfdba1",
+     "T_Crate_BaseColor.png": "1aef2e958481be0bc9418b93f71d5894",
+     "T_Crate_ORM.png": "a0944f45cd0015e5fa32fd64542176ab",
+     "T_Crate_Normal.png": "03c22354d3e7251a799a8f75212c976e",
+     "T_Crate_Normal_DX.png": "8f58cd62181f059669ffdd764dc7fad0"
+    },
+    "digest": "6efaf93bdb1a48a5d3e020c5fbfde0d1"
+   },
+   "checks": {
+    "reimport": "pass",
+    "meta": "not_run",
+    "material": "not_run",
+    "channels": "not_run"
+   }
+  }
+ }
+}

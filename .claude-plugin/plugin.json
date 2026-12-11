@@ -1,0 +1,26 @@
+{
+  "name": "vibeblend",
+  "version": "2.0.0",
+  "description": "Fast, token-lean Blender 4.2-5.3 control for Claude Code: live Python with scene diffs, node graphs as DSL, small views, live API lookup, checkpoints, version-aware autofix, and a game-asset pipeline from blockout to checked Unreal/Godot export.",
+  "author": {
+    "name": "VibeBlend"
+  },
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "blender",
+    "bpy",
+    "3d",
+    "mcp",
+    "geometry-nodes",
+    "rendering",
+    "game-assets"
+  ],
+  "mcpServers": {
+    "blender": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/skills/blender/scripts/vb",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

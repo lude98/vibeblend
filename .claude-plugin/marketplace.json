@@ -1,0 +1,21 @@
+{
+  "name": "vibeblend",
+  "owner": {
+    "name": "VibeBlend"
+  },
+  "description": "VibeBlend: fast, token-lean Blender 4.2-5.3 control for Claude Code (MCP server, skill, subagent).",
+  "plugins": [
+    {
+      "name": "vibeblend",
+      "source": "./",
+      "description": "Blender 4.2-5.3 for Claude Code: MCP server + skill + builder subagent (zero dependencies), game-asset pipeline to Unreal/Godot.",
+      "version": "2.0.0",
+      "category": "development",
+      "tags": [
+        "blender",
+        "3d",
+        "mcp"
+      ]
+    }
+  ]
+}

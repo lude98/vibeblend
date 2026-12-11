@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+
+id = "vibeblend"
+version = "2.0.0"
+name = "VibeBlend"
+tagline = "Fast, token-efficient AI bridge (MCP) for vibecoding in Blender"
+maintainer = "VibeBlend contributors"
+type = "add-on"
+website = "https://github.com/"
+tags = ["Development", "System", "Scene"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+network = "Local MCP server on 127.0.0.1 and optional Poly Haven downloads"
+files = "Writes checkpoints and screenshots to the temp directory"

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vibeblend"
+version = "2.0.0"
+description = "Fast, token-efficient MCP server + CLI + Blender add-on for vibecoding Blender 4.2 LTS - 5.x"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0-or-later" }
+dependencies = []
+keywords = ["blender", "mcp", "ai", "claude", "vibecoding", "bpy"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+  "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+
+[project.scripts]
+vibeblend = "vibeblend.cli:main"
+vibeblend-mcp = "vibeblend.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vibeblend = ["blender_addon/*.py", "blender_addon/*.toml", "blender_addon/game/engines/scripts/*.py",
+             "blender_addon/game/engines/scripts/godot/*.gd"]

@@ -1,0 +1,23 @@
+#!/bin/sh
+# VibeBlend CLI wrapper: uses the bundled package (plugin checkout), else an installed `vibeblend`.
+# The first interpreter that really runs Python 3.9+ wins: on Windows (Git Bash) `python3` is often the Microsoft
+# Store placeholder (exit code 9009), on macOS /usr/bin/python3 can be the stub that asks for the developer tools.
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+PY=
+for c in python3 python "py -3"; do
+  KIND="$($c -c "import os, sys; sys.stdout.write(os.name if sys.version_info >= (3, 9) else '')" 2>/dev/null)" \
+    || continue
+  if [ -n "$KIND" ]; then
+    PY="$c"
+    break
+  fi
+done
+if [ -n "$PY" ] && [ -f "$ROOT/src/vibeblend/cli.py" ]; then
+  SRC="$ROOT/src" SEP=":"
+  if [ "$KIND" = nt ] && command -v cygpath >/dev/null 2>&1; then
+    # Git Bash / MSYS / Cygwin running a Windows Python: it wants C:\...\src and ';' between entries
+    SRC="$(cygpath -w "$ROOT/src")" SEP=";"
+  fi
+  PYTHONPATH="$SRC${PYTHONPATH:+$SEP$PYTHONPATH}" exec $PY -m vibeblend "$@"
+fi
+exec vibeblend "$@"

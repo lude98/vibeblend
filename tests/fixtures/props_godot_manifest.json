@@ -1,0 +1,214 @@
+{
+ "schema": 2,
+ "exports": {
+  "godot/022211be0b1a": {
+   "asset": "Props",
+   "asset_uid": "022211be0b1a",
+   "engine": "godot",
+   "source": "",
+   "created": "2026-12-09T06:52:56",
+   "meshes": {
+    "fed07da0e9c2": {
+     "name": "SM_Props",
+     "files": {
+      "Props.glb": "1312261ae314c346fc91121a7c1b05d8"
+     },
+     "pivot": "origin",
+     "install": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "group": "all",
+     "materials": [
+      "M_Props_main"
+     ],
+     "collision": [
+      "UCX_SM_Props_00",
+      "UCX_SM_Props_01"
+     ],
+     "sockets": [],
+     "checks": {
+      "normal_deg": 0.0046,
+      "tangent_deg": 0.0047,
+      "sign_errors": 0,
+      "unmatched": 0,
+      "reimport": "pass"
+     },
+     "expect": {
+      "bbox": [
+       [
+        -0.35,
+        -0.35,
+        -0.5
+       ],
+       [
+        0.35,
+        0.35,
+        0.3
+       ]
+      ],
+      "tris": 4540,
+      "uvs": 2,
+      "slots": [
+       "M_Props_main"
+      ],
+      "alpha": {
+       "M_Props_main": [
+        "mask",
+        0.5
+       ]
+      },
+      "sockets": {},
+      "collision": {
+       "UCX_SM_Props_00": {
+        "bbox": [
+         [
+          -0.3,
+          -0.3,
+          -0.3
+         ],
+         [
+          0.3,
+          0.3,
+          0.3
+         ]
+        ],
+        "center": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rays": {
+         "+x": 0.3,
+         "-x": -0.3,
+         "+y": 0.3,
+         "-y": -0.3,
+         "+z": 0.3,
+         "-z": -0.49963
+        }
+       },
+       "UCX_SM_Props_01": {
+        "bbox": [
+         [
+          -0.35,
+          -0.35,
+          -0.5
+         ],
+         [
+          0.35,
+          0.35,
+          -0.3
+         ]
+        ],
+        "center": [
+         0.0,
+         0.0,
+         -0.4
+        ],
+        "rays": {
+         "+x": 0.34881,
+         "-x": -0.34881,
+         "+y": 0.33807,
+         "-y": -0.34631,
+         "+z": 0.3,
+         "-z": -0.49963
+        }
+       }
+      },
+      "lods": [
+       {
+        "name": "SM_Props_LOD1",
+        "tris": 2270,
+        "bbox": [
+         [
+          -0.35,
+          -0.35,
+          -0.50001
+         ],
+         [
+          0.35,
+          0.35,
+          0.3
+         ]
+        ],
+        "screen": 0.3859,
+        "distance_m": 2.445,
+        "error_m": 0.001273
+       },
+       {
+        "name": "SM_Props_LOD2",
+        "tris": 1134,
+        "bbox": [
+         [
+          -0.3493,
+          -0.3493,
+          -0.50001
+         ],
+         [
+          0.3493,
+          0.3493,
+          0.29996
+         ]
+        ],
+        "screen": 0.0883,
+        "distance_m": 10.684,
+        "error_m": 0.005563
+       }
+      ]
+     },
+     "lods": [
+      {
+       "name": "SM_Props_LOD1",
+       "file": "Props.glb",
+       "tris": 2270,
+       "error_m": 0.001273,
+       "screen": 0.3859,
+       "distance_m": 2.445,
+       "source": "generated"
+      },
+      {
+       "name": "SM_Props_LOD2",
+       "file": "Props.glb",
+       "tris": 1134,
+       "error_m": 0.005563,
+       "screen": 0.0883,
+       "distance_m": 10.684,
+       "source": "generated"
+      }
+     ]
+    }
+   },
+   "lightmap": {
+    "SM_Props": 64
+   },
+   "textures": {},
+   "texture_scales": {},
+   "export": {
+    "files": {
+     "Props.glb": "1312261ae314c346fc91121a7c1b05d8"
+    },
+    "digest": "49cb27a000a583c198a430053183aaa5"
+   },
+   "checks": {
+    "reimport": "pass",
+    "meta": "not_run",
+    "material": "not_run",
+    "channels": "not_run"
+   }
+  }
+ }
+}
