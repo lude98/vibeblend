@@ -34,6 +34,9 @@ geprüften Export für Unreal und Godot (`vb.finalize`).
 - **UV-Packer bei vielen Inseln:** ab 400 Inseln bleibt das Layout von Blenders Packer. Der eigene Packer
   (MaxRects) wächst etwa kubisch mit der Inselzahl (256 Inseln 3 s, 1024 Inseln 212 s); ein KI-Import mit 500 000
   oder 1 Mio. Dreiecken (Low mit 400 000 Dreiecken, Tausende Inseln) blieb deshalb über eine Stunde in `unwrap`.
+  Die UV-Inseln findet VibeBlend jetzt selbst in linearer Zeit (Union-Find); Blenders
+  `mesh_linked_uv_islands` durchläuft jede Insel erneut, bis nichts mehr dazukommt, und brauchte auf demselben
+  Low über 20 Minuten.
 - **Benchmark:** `tools/benchmark.py --section game` ruft `pivot` mit auf; ohne liefen `merge` und `export` nie, und
   `vb.finalize` meldete „unverändert“ mit sieben Zeilen.
 - **Undo im Fenster:** ein Bridge-Aufruf bekommt nur noch dann den Undo-Punkt „VibeBlend exec“, wenn er nach seinem

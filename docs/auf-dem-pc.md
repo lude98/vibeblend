@@ -121,6 +121,25 @@ Export in 7,3 s und 249 Tokens; alle Budgets aus Spec 20 eingehalten. AO-Bake 20
 512² sind beide etwa gleich schnell (5 gegen 7 s, die Übergabe an den Worker überwiegt). Befund: das Skript rief
 `pivot` nicht auf, `merge` und `export` liefen nie, und `vb.finalize` meldete „unverändert“ mit sieben Zeilen. Behoben.
 
+**19 – Große KI-Importe.** 200 000 Dreiecke bei 2048 px: finalize 176 s (GPU-Bake 90 s bei Supersampling 2),
+Spitzenspeicher des Bake-Workers 5,4 GB; `lowpoly` halbiert auf 96 000 Dreiecke. 1 Mio. Dreiecke lief nach 15 Minuten
+in den Timeout, 500 000 nach 90 Minuten. Die Schrittmessung bei 500 000 Dreiecken: `clean` kappt in 20 s auf 400 000,
+`lowpoly` reduziert nicht weiter, und `unwrap` hing an zwei Stellen. Beide sind behoben:
+
+- der eigene UV-Packer: etwa kubisch in der Inselzahl. Ab 400 Inseln bleibt jetzt Blenders Layout.
+- Blenders `mesh_linked_uv_islands`: quadratisch in der Inselgröße, über 20 Minuten. Ersetzt durch Union-Find.
+
+Danach braucht `unwrap` auf dem Low mit 400 000 Dreiecken 75 s (608 Inseln, davon 56 s Blenders Minimum-Stretch-Unwrap).
+Offen:
+
+- `lowpoly` reduziert nicht, weil schon die Halbierung die Silhouettengrenze von 0,5 px reißt. Das liegt am Maximum
+  über alle Messpunkte: Nur 6 von 337 000 Punkten liegen darüber, das 99,9-%-Quantil liegt bei 0,41 px.
+- Die unwrap-Zeile meldet auf diesem Low eine UV-Nutzung von 107 %, also überlappende UVs; das ist noch nicht
+  untersucht.
+- Den 1-Mio.-Lauf mit Bake bei 2048 und 4096 px nach den Fixes wiederholen.
+
+`MAX_TRIS` bleibt bei 400 000.
+
 **6 – Undo im Fenster: bestanden.** Jeder Schritt, der etwas tat, ist ein eigener Undo-Schritt; Schritte mit
 `: unchanged` legen keinen an. Nach `vb.finalize` (lief: plan, pivot, unwrap, export, qa) nimmt Strg+Z der Reihe nach
 qa, export und unwrap zurück; ab unwrap meldet `vb.status` `unwrap stale (the file holds another run: undo or an

@@ -16,13 +16,14 @@ State: December 2026. VibeBlend 2.0.0 is feature-complete for hard-surface props
 
 These runs need a desktop with a GPU, Unreal 5.9 or Godot 4.7, or a person at the Blender window. Commands, expected results and the results so far are in [docs/auf-dem-pc.md](docs/auf-dem-pc.md).
 
-**Done on Windows (December 2026):** the engine live tests for Godot 4.7.2 and Unreal 5.9 (static props, LODs, jointed props), undo per step and permission tiers in the Blender window (runs 6, 8, 17), the GPU views (run 7), the game-asset benchmarks with GPU and CPU bake (run 5, [docs/benchmark-game.md](docs/benchmark-game.md)), lightmaps, transparency, ACMR and texture compression inside both engines (runs 9–13), the look of an AI asset (run 20) and AI assets through both engines (run 21). The first real engine runs found and fixed thirteen bugs; Unreal 5.9 no longer lets Python set LOD screen sizes or skeletal-mesh socket names, so VibeBlend reports both as a warning with instructions.
+**Done on Windows (December 2026):** the engine live tests for Godot 4.7.2 and Unreal 5.9 (static props, LODs, jointed props), undo per step and permission tiers in the Blender window (runs 6, 8, 17), the GPU views (run 7), the game-asset benchmarks with GPU and CPU bake (run 5, [docs/benchmark-game.md](docs/benchmark-game.md)), lightmaps, transparency, ACMR and texture compression inside both engines (runs 9–13), the look of an AI asset (run 20) and AI assets through both engines (run 21). Large AI imports (run 19) no longer hang in unwrap: a 400k-triangle low unwraps in 75 s instead of over an hour. The first real engine runs found and fixed thirteen bugs; Unreal 5.9 no longer lets Python set LOD screen sizes or skeletal-mesh socket names, so VibeBlend reports both as a warning with instructions.
 
 | Area | What is open |
 |---|---|
 | Engines | Nanite in a real Unreal import: UE 5.9 builds the reduced fallback of an explicit-tangent mesh without tangents, so platforms without Nanite show no normal map; the verify project renders at shader model 5 and never draws Nanite itself |
 | Jointed props | UE 5.9 lets Python neither count skeletal-mesh triangles nor name sockets, so both stay unchecked there (poses, clips and the root scale are checked) |
 | AI intake | Calibration on real generator output (run 18) |
+| AI intake, large meshes | Above 400k triangles the reduced low stays at 400k: the error that ends the halving is the maximum over all sample points, and on the capped high 6 of 337k points lie over 0.5 px (the 99.9th percentile is 0.41 px). A quantile or the mesh's own noise level as the floor would let it reduce; the unwrap of that low reports 107 % UV use (overlapping UVs, not yet examined); repeat the 1M-triangle bake at 2048 and 4096 px (run 19) |
 | macOS | First run on a real Mac |
 
 ## Planned features

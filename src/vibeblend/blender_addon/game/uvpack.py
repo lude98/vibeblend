@@ -128,22 +128,59 @@ def pack(rects, margin, iters=22):
     return s, out
 
 
+def uv_islands(uv, start, total):
+    """Polygon index arrays of the UV islands (polygons that share a UV coordinate), in the order of their first
+    polygon, like bpy_extras.mesh_utils.mesh_linked_uv_islands but in linear time (union-find): Blender's version
+    walks each island again until nothing is added and ran for over 20 minutes on a 400k-triangle low.
+    uv: loops x 2 (float32, as Blender stores it); start, total: loop_start and loop_total per polygon."""
+    n = len(start)
+    if not n:
+        return []
+    poly = np.empty(len(uv), dtype=np.int64)
+    for_loops = np.repeat(np.arange(n), total)
+    poly[np.concatenate([np.arange(s, s + t) for s, t in zip(start.tolist(), total.tolist())])] = for_loops
+    inv = np.unique(np.asarray(uv, dtype=np.float32), axis=0, return_inverse=True)[1].ravel()
+    order = np.argsort(inv, kind="stable")
+    si, sp = inv[order], poly[order]
+    same = (si[1:] == si[:-1]) & (sp[1:] != sp[:-1])
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for a, b in zip(sp[:-1][same].tolist(), sp[1:][same].tolist()):
+        ra, rb = find(a), find(b)
+        if ra != rb:  # the smaller index is the root: every island's root is its first polygon
+            parent[max(ra, rb)] = min(ra, rb)
+    root = np.array([find(i) for i in range(n)], dtype=np.int64)
+    by = np.argsort(root, kind="stable")
+    cuts = np.flatnonzero(np.diff(root[by])) + 1
+    return np.split(by, cuts)
+
+
+def mesh_uv_islands(me, uv_name=None):
+    """(uv loops x 2, loop_start, loop_total, uv_islands) of mesh me, active UV layer unless uv_name (object mode)."""
+    uvl = (me.uv_layers[uv_name] if uv_name else me.uv_layers.active).data
+    uv = np.empty(len(uvl) * 2, dtype=np.float32)
+    uvl.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    start = np.empty(len(me.polygons), dtype=np.int64)
+    total = np.empty(len(me.polygons), dtype=np.int64)
+    me.polygons.foreach_get("loop_start", start)
+    me.polygons.foreach_get("loop_total", total)
+    return uv, start, total, uv_islands(uv, start, total)
+
+
 def islands(objs, uv_name):
     """[(object, loop indices array, min_rect)] of every UV island of the objects (object mode)."""
-    from bpy_extras import mesh_utils
     out = []
     for o in objs:
-        me = o.data
-        uvl = me.uv_layers[uv_name].data
-        uv = np.empty(len(uvl) * 2, dtype=np.float64)
-        uvl.foreach_get("uv", uv)
-        uv = uv.reshape(-1, 2)
-        start = np.empty(len(me.polygons), dtype=np.int64)
-        total = np.empty(len(me.polygons), dtype=np.int64)
-        me.polygons.foreach_get("loop_start", start)
-        me.polygons.foreach_get("loop_total", total)
-        for faces in mesh_utils.mesh_linked_uv_islands(me):
-            loops = np.concatenate([np.arange(start[f], start[f] + total[f]) for f in faces])
+        uv, start, total, isl = mesh_uv_islands(o.data, uv_name)
+        uv = uv.astype(np.float64)
+        for faces in isl:
+            loops = np.concatenate([np.arange(start[f], start[f] + total[f]) for f in faces.tolist()])
             out.append((o, loops, min_rect(uv[loops])))
     return out
 

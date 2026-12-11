@@ -60,6 +60,28 @@ class Pack(unittest.TestCase):
         self.assertIsNotNone(uvpack.pack(rects[:uvpack.MAX_ISLANDS // 4], 0.004)[1])
 
 
+class UvIslands(unittest.TestCase):
+    def test_shared_uv_links_polygons(self):
+        import numpy as np
+        # quads 0 and 2 share the UV edge (1, 0)-(1, 1); quad 1 lies apart; triangle 3 touches quad 1 in one corner
+        uv = np.array([(0, 0), (1, 0), (1, 1), (0, 1), (5, 5), (6, 5), (6, 6), (5, 6),
+                       (1, 0), (2, 0), (2, 1), (1, 1), (6, 6), (7, 6), (7, 7)], np.float32)
+        start, total = np.array([0, 4, 8, 12]), np.array([4, 4, 4, 3])
+        got = [a.tolist() for a in uvpack.uv_islands(uv, start, total)]
+        self.assertEqual(got, [[0, 2], [1, 3]])
+
+    def test_linear_on_a_big_strip(self):  # one island of 200k quads in a row: Blender's helper is quadratic here
+        import time
+        import numpy as np
+        n = 200_000
+        x = np.arange(n, dtype=np.float32)
+        uv = np.stack([np.stack([x, x + 1, x + 1, x], 1), np.tile([0, 0, 1, 1], (n, 1)).astype(np.float32)], 2)
+        t = time.perf_counter()
+        got = uvpack.uv_islands(uv.reshape(-1, 2), np.arange(n) * 4, np.full(n, 4))
+        self.assertEqual(len(got), 1)
+        self.assertLess(time.perf_counter() - t, 20.0)
+
+
 class MinRect(unittest.TestCase):
     def test_axis_aligned_stays(self):
         a, (x0, y0), w, h = uvpack.min_rect([(0, 0), (2, 0), (2, 1), (0, 1)])

@@ -497,8 +497,7 @@ def _areas(objs):
 
 
 def _islands(objs):
-    from bpy_extras import mesh_utils
-    return sum(len(mesh_utils.mesh_linked_uv_islands(o.data)) for o in objs)
+    return sum(len(uvpack.mesh_uv_islands(o.data)[3]) for o in objs)
 
 
 EPS = 1e-4
